@@ -1,0 +1,66 @@
+# AppReady AI (ReleaseWise)
+
+Independent Android & iOS pre-release readiness platform that audits mobile app builds (`.apk`, `.aab`, `.ipa`) before store submission.
+
+> **Important:** AppReady is an independent pre-release assessment. It is not affiliated with or endorsed by Google or Apple, is not an official store review, and cannot guarantee approval or detect every rejection reason.
+
+## Core Project Idea
+
+Mobile teams routinely lose days to avoidable Google Play and App Store rejections—misconfigured `targetSdk` or 16 KB ELF page alignment, accidentally exported components or debuggable flags, missing iOS `PrivacyInfo.xcprivacy` required-reason declarations, mismatched data-safety disclosures, or insecure transport/entitlements.
+
+**ReleaseWise (AppReady AI)** shifts those checks left into a deterministic, evidence-backed pre-release pipeline:
+1. **Quarantine & Malware Intake:** Uploads go via presigned S3 URLs into a quarantine bucket, are streamed through ClamAV (`INSTREAM`) with fail-closed readiness, and are validated against strict archive/decompression limits.
+2. **Ephemeral No-Egress Sandbox:** Artifact parsing (AXML, `Info.plist`, Mach-O, ELF, ZIP/AAB) runs inside an isolated, network-blocked sandbox container (`internal: true`, per-request subprocess `RLIMIT` caps, token-authenticated API) so hostile or malformed binaries cannot compromise the worker or exfiltrate data.
+3. **Deterministic Rule Engine & Signed Rulepacks:** Evaluates versioned, Ed25519-signed policy packs (`packages/rulepack/`) against extracted binary evidence and the project's Data Safety / Privacy Declaration wizard, producing `PASSED`, `FAILED`, `NOT_ASSESSED`, or `NOT_APPLICABLE` outcomes with zero silent fallbacks.
+4. **Evidence, Comparison & Auditability:** Every finding links to exact extracted evidence, supports scan-to-scan diffing, exports JSON/HTML/PDF reports with mandatory limitations notices, and enforces multi-tenant PostgreSQL Row-Level Security (RLS) plus append-only audit logs.
+
+## Repository Layout
+
+- `docs/` — Canonical specifications (`PRD.md`, `FRD.md`, `Design.md`, `architecture.md`, `rules.md`, `memory.md`, `decision.md`)
+- `apps/web/` — Next.js + TypeScript + Tailwind frontend
+- `services/api/` — FastAPI + Pydantic v2 + Alembic
+- `services/worker/` — Sandboxed intake and scan workers
+- `packages/rulepack/` — Signed rule pack YAML, builder, and verifier
+- `packages/rule-engine/` — Pure evaluators and total-function executor
+- `packages/contracts/` — OpenAPI specification and generated TypeScript client
+- `fixtures/` — Canary and rule fixtures with build recipes and SHA-256 hashes
+- `infra/` — Docker/K8s manifests, NetworkPolicies, sandbox config
+- `tests/` — Unit, zero-fallback, contract, integration, security, chaos, E2E suites
+- `tools/` — Guardrail scripts (`scan_forbidden.py`, `copy_linter.py`)
+
+## Quickstart (M0)
+
+```powershell
+# Python guardrails & unit tests
+.\.venv\Scripts\python.exe -m ruff check services packages tools tests
+.\.venv\Scripts\python.exe -m mypy --strict services packages tools
+.\.venv\Scripts\python.exe tools/scan_forbidden.py .
+.\.venv\Scripts\python.exe tools/copy_linter.py .
+.\.venv\Scripts\python.exe -m pytest tests/zero_fallback
+
+# Web checks
+cd apps/web
+npm.cmd install
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run format:check
+```
+
+## Not verified / not production-ready
+
+The following items have **not** been executed or cleared for production:
+- **GitHub Actions run:** `.github/workflows/ci.yml` has not been executed on a hosted GitHub Actions runner (no remote repository configured).
+- **Production OIDC:** Verified only against the local dev OIDC server (`tools/dev_oidc.py`) and RSA test fixtures; no real managed OIDC provider (Auth0/Okta/Google/Entra) has been wired or tested.
+- **Deployed environment:** No cloud/Kubernetes staging or production deployment has been provisioned or smoke-tested.
+- **Load test:** No concurrent upload/scan throughput or soak load test has been run.
+- **Penetration test:** No external third-party penetration test has been performed (automated `gitleaks` + OWASP ZAP baseline only).
+- **Real Xcode-built iOS IPAs (`NOT RUN`):** No macOS/Xcode toolchain available; `RULE-IOS-001..013` have not been run on a real Xcode-built IPA (`fixtures/corpus/README.md` documents the human export procedure and automatic test `tests/corpus/test_real_ipa_corpus.py`).
+- **Real FOSS Android AABs (`NOT RUN`):** 0 real FOSS `.aab` releases obtained; Linux `ubuntu:24.04` + OpenJDK 17 + `apt` Gradle `4.4.1` failed with `Task 'bundleRelease' not found in root project 'onelist'` (and Gradle wrapper download blocked/failed). AAB rules are tested on synthetic AAB fixtures and patched real APK structures only.
+- **Commercial ad/analytics SDKs (`GAP`):** 0 proprietary/commercial ad SDKs in corpus because F-Droid's FOSS inclusion policy excludes proprietary ad binaries; corpus includes 5 open-source crash/analytics SDK APKs (`org/acra`, `io/sentry`, `ly/count/android`).
+- **Quality gate:** `python tools/gate.py --quick` (parallel static/lint/types, unit, rule fixtures, zero-fallback, fuzz replay, security) and `python tools/gate.py --full` (adds corpus diff, 60s sandbox fuzz smoke, integration, Trivy `CRITICAL,HIGH --ignore-unfixed`, Cosign sign/verify, containerized Playwright E2E against `appready-api:prod` + `appready-web:e2e`, chaos, `npm audit`, `pip-audit`, SBOM).
+- **Upload / parse size cap (`DEC-027`):** Reconciled from provisional `1 GiB` to `220 MiB` (`docs/FRD.md` `FR-UPL-005`) matching `sandbox_probe` streaming + `3072m` tmpfs / `3584m` RAM limits (verified against `sh.haven.app_10171.apk`, `201.4 MB` compressed / `2.47 GB` uncompressed).
+- **Legal sign-offs (`needs-human`):**
+  - **ClamAV GPL-2.0** sidecar isolation boundary (`DEC-026`)
+  - **MobSF** GPL-3.0 position (`DEC-009`)
+  - Pending `[VERIFY]` policy rules (`RULE-IOS-009`, `RULE-AND-002`, `RULE-IOS-004`, `RULE-AND-008`, `RULE-AND-014`, `RULE-XPL-001..003`, `005..008`)
+- **Blocked:** Marketing site (`FT-6`, `appready-site.html` absent from workspace).
