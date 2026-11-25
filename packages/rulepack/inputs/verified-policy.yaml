@@ -1,0 +1,21 @@
+# Verified Store Policy Inputs (FT-5, rules.md A.1, decision.md V-01..V-03)
+# DO NOT fill from memory or search snippets.
+# Rules remain DRAFT_BLOCKED while their entry here is empty.
+
+rule_ios_009:
+  # V-01: Apple minimum deployment target from developer.apple.com/news/upcoming-requirements/
+  min_ios_version: null
+  source_url: null
+  read_on: null
+
+rule_and_002:
+  # V-02: 16 KB page-size effective date from Play Console help (F-05 conflict)
+  effective_from: null
+  source_url: null
+  read_on: null
+
+rule_ios_004:
+  # V-03: Apple's commonly-used third-party SDK list from developer.apple.com/support/third-party-SDK-requirements/
+  sdks: []
+  source_url: null
+  read_on: null
