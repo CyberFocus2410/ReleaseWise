@@ -1,0 +1,15 @@
+# NOT VERIFIED on this host (Windows Docker); target Kubernetes NetworkPolicy manifest.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: appready-worker-deny-all-egress
+  namespace: appready
+spec:
+  podSelector:
+    matchLabels:
+      app: appready-worker
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress: []

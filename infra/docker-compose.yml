@@ -1,0 +1,112 @@
+networks:
+  default: {}
+  sandbox_internal:
+    driver: bridge
+    internal: true
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: appready_migrator
+      POSTGRES_PASSWORD: appready_migrator_dev
+      POSTGRES_DB: appready
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U appready_migrator -d appready" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: >
+      server -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json -s3.allowedOrigins=http://localhost:3000,http://127.0.0.1:3000
+    volumes:
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    ports:
+      - "9000:9000"
+
+  clamav:
+    image: clamav/clamav:stable
+    ports:
+      - "3310:3310"
+    healthcheck:
+      test: [ "CMD", "clamdscan", "--ping", "3" ]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+
+  sandbox_probe:
+    image: python:3.12-alpine
+    command: [ "python", "-u", "/app/server.py" ]
+    environment:
+      APPREADY_SANDBOX_TOKEN: ${APPREADY_SANDBOX_TOKEN:?APPREADY_SANDBOX_TOKEN must be set}
+    volumes:
+      - ./sandbox/server.py:/app/server.py:ro
+      - ../services/worker/src:/app/worker:ro
+      - ../services/api/src/appready_api/enums.py:/app/api/appready_api/enums.py:ro
+    networks:
+      - sandbox_internal
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    mem_limit: 3584m
+    cpus: "1.0"
+    pids_limit: 64
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=3072m
+
+  sandbox_client_net:
+    image: python:3.12-alpine
+    command: [ "sleep", "infinity" ]
+    environment:
+      APPREADY_SANDBOX_TOKEN: ${APPREADY_SANDBOX_TOKEN:?APPREADY_SANDBOX_TOKEN must be set}
+    volumes:
+      - ../fixtures:/app/fixtures:ro
+    networks:
+      - sandbox_internal
+    depends_on:
+      - sandbox_probe
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+
+  worker:
+    image: python:3.11-slim
+    working_dir: /app
+    command: >
+      sh -c "pip install -q --no-cache-dir asyncpg greenlet sqlalchemy pydantic pydantic-settings boto3 httpx pyyaml cryptography && python -m appready_worker.runner"
+    environment:
+      PYTHONPATH: /app/services/worker/src:/app/services/api/src:/app/packages/rule-engine/src:/app/packages/rulepack/src
+      APPREADY_APP_ENV: development
+      APPREADY_ENGINE_MODE: real
+      APPREADY_DATABASE_URL: postgresql+asyncpg://appready_migrator:appready_migrator_dev@postgres:5432/appready
+      APPREADY_RULEPACK_PATH: /app/packages/rulepack/inputs/verified-policy.yaml
+      APPREADY_STORAGE_ENDPOINT: http://seaweedfs:9000
+      APPREADY_STORAGE_ACCESS_KEY: appready_minio
+      APPREADY_STORAGE_SECRET_KEY: appready_minio_dev
+      APPREADY_OIDC_ISSUER: http://127.0.0.1:9090
+      APPREADY_OIDC_AUDIENCE: appready-api
+      APPREADY_OIDC_JWKS_URL: http://127.0.0.1:9090/.well-known/jwks.json
+      APPREADY_AV_HOST: clamav
+      APPREADY_AV_PORT: "3310"
+      APPREADY_SANDBOX_URL: http://sandbox_probe:9100
+      APPREADY_SANDBOX_TOKEN: ${APPREADY_SANDBOX_TOKEN:?APPREADY_SANDBOX_TOKEN must be set}
+    volumes:
+      - ..:/app:ro
+    networks:
+      - default
+      - sandbox_internal
+    depends_on:
+      - postgres
+      - seaweedfs
+      - clamav
+      - sandbox_probe

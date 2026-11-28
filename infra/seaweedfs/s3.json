@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "appready",
+      "credentials": [
+        {
+          "accessKey": "appready_minio",
+          "secretKey": "appready_minio_dev"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

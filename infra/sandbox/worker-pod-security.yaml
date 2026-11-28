@@ -1,0 +1,35 @@
+# NOT VERIFIED on this host (Windows Docker); target Kubernetes gVisor manifest.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appready-worker
+  namespace: appready
+spec:
+  template:
+    metadata:
+      labels:
+        app: appready-worker
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: appready-worker:pinned
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
