@@ -1,0 +1,36 @@
+/* AppReady AI Design System Tokens (Design.md §6.1, WCAG 2.2 AA) */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --text-muted: #57606a;
+  --accent: #0b5fff;
+  --sev-critical: #b42318;
+  --sev-high: #c2410c;
+  --sev-medium: #a16207;
+  --sev-low: #1d4ed8;
+  --sev-info: #57606a;
+  --state-passed: #1a7f37;
+  --state-notassessed: #6e40c9;
+  --state-error: #cf222e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1116;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #9da7b3;
+    --accent: #4c8dff;
+    --sev-critical: #ff7b72;
+    --sev-high: #ffa657;
+    --sev-medium: #e3b341;
+    --sev-low: #79c0ff;
+    --sev-info: #9da7b3;
+    --state-passed: #3fb950;
+    --state-notassessed: #bc8cff;
+    --state-error: #ff7b72;
+  }
+}

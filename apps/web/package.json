@@ -1,0 +1,35 @@
+{
+  "name": "appready-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\"",
+    "contracts:gen": "openapi-typescript ../../packages/contracts/openapi.json -o src/generated/api.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "^16.4.6",
+    "openapi-typescript": "7.13.0",
+    "postcss": "^8.5.34",
+    "prettier": "3.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
