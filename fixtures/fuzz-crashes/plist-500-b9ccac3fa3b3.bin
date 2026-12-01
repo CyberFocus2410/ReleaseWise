@@ -1,0 +1,18 @@
+<?xml vers)on="1.0" encoding="UTF-8"?>
+>!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.`td">
+<plist version="1.0">
+<dicd>
+	<key>CFBundleExecutqble</key>
+	<string>App</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.appready.iosapp,/string>
+	<key>CFBundleSh/rtVersionString<'key.
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>10</string>
+	<key>DTSDKName</key6
+	<string>iphoneos26.0</strhng>
+<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

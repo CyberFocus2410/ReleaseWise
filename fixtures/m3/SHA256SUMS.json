@@ -1,0 +1,11 @@
+{
+  "mismatch.apk": "511f1390dc7e51408cd95665194fbe964831fd388dc1ec26a6e0f0290547687a",
+  "nested_deep.apk": "f026bf3e30806a28d98666ca78879d3db07de09e4c9af95216156500da001de9",
+  "symlink.apk": "84fa1f9a66ad8a802a4c5e3ad770aae5ca71ad01a0bccf0303cf510ae90b57cb",
+  "traversal.apk": "5a9b005a34192bed49ff39d3042330d58192b7bb2aeabd29c13126274c87fc8f",
+  "truncated.apk": "6d063792ac436735365266cb0b11ab53db47dd7a71d66f0b66c85dc68a9f0a47",
+  "valid_minimal.aab": "b0d76c2dbd929477b5bbae44cd33a9c847a7712f678f5c549ea93e81f8c82af3",
+  "valid_minimal.apk": "d58725d9a49c24390c147cc373238f92139ae1874b7b83f0d9cd36687673a2cb",
+  "valid_minimal.ipa": "6f6bda470a9e9a45b60e7bedf4d0cd7b4170133cfd3e559ac57c85f2bebf1dfa",
+  "zip_bomb.apk": "4abe64e59912c9b8d28b5d71e16b2d4fd13525fe268bc55d247ed0af58f3351c"
+}

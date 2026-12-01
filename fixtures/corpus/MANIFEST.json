@@ -1,0 +1,371 @@
+{
+  "notes": {
+    "third_party_binaries": "Not committed; downloaded at test time to TEMP/appready-corpus and verified by SHA-256.",
+    "aabs": "NOT RUN: Gradle bundleRelease failed (wrapper download / no Gradle installed on host); 0 real FOSS AABs built.",
+    "ios_ipas": "NOT RUN (no macOS/Xcode available); human procedure documented in fixtures/corpus/README.md and fixtures/corpus/ios/."
+  },
+  "android_apks": [
+    {
+      "filename": "com.albertobonacina.wassword_29.apk",
+      "package": "com.albertobonacina.wassword",
+      "framework": "flutter",
+      "size_bytes": 25513742,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/com.albertobonacina.wassword_29.apk",
+      "sha256": "f459d7f253376a44570b56674746998bc59e8b2138d794c76a559e5b03ebb786"
+    },
+    {
+      "filename": "com.anant.fitbuddy_89.apk",
+      "package": "com.anant.fitbuddy",
+      "framework": "native",
+      "size_bytes": 14932947,
+      "r8_proguard": false,
+      "sdks": [
+        "io/sentry"
+      ],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/com.anant.fitbuddy_89.apk",
+      "sha256": "32326b3300728bf58d55fcbfb4848dfa5d782eb37bd089eddcf3731dd38d02ba"
+    },
+    {
+      "filename": "com.app.pockethermes_1.apk",
+      "package": "com.app.pockethermes",
+      "framework": "react-native",
+      "size_bytes": 63906249,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/com.app.pockethermes_1.apk",
+      "sha256": "3a5334bef4d8ae03d77ee6596da78de9efaf41a101ddbfb85af063612858aac6"
+    },
+    {
+      "filename": "com.atop_1.apk",
+      "package": "com.atop",
+      "framework": "react-native",
+      "size_bytes": 23732617,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/com.atop_1.apk",
+      "sha256": "ee497fe52a73097be62e92a89cd6beb1609e821895203ebe53a6dfe62e5a9dd4"
+    },
+    {
+      "filename": "com.bald.uriah.baldphone_102.apk",
+      "package": "com.bald.uriah.baldphone",
+      "framework": "native",
+      "size_bytes": 3887769,
+      "r8_proguard": false,
+      "sdks": [
+        "org/acra"
+      ],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/com.bald.uriah.baldphone_102.apk",
+      "sha256": "f604fb17965025bc0940c2b312ed4ead952e8993236e9a406731439fd15b3745"
+    },
+    {
+      "filename": "com.github.ashutoshgngwr.tenbitclockwidget_221.apk",
+      "package": "com.github.ashutoshgngwr.tenbitclockwidget",
+      "framework": "native",
+      "size_bytes": 1281564,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/com.github.ashutoshgngwr.tenbitclockwidget_221.apk",
+      "sha256": "35ff9940fd3d73acd1099f3640be6367c311ec9f6c34fa17e4748e874ecfe763"
+    },
+    {
+      "filename": "com.lolo.io.onelist_22.apk",
+      "package": "com.lolo.io.onelist",
+      "framework": "native",
+      "size_bytes": 2497499,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/com.lolo.io.onelist_22.apk",
+      "sha256": "077f0e17216bc7f6597c1b71b15005cd0f1be04400b5f29959348db076b46ee8"
+    },
+    {
+      "filename": "com.mskd.flux_42.apk",
+      "package": "com.mskd.flux",
+      "framework": "native",
+      "size_bytes": 86048597,
+      "r8_proguard": false,
+      "sdks": [
+        "org/acra"
+      ],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/com.mskd.flux_42.apk",
+      "sha256": "375122023bfe0bd8c16d0dfda092e5c0ee19956a4125a80cedf952a8d26e4396"
+    },
+    {
+      "filename": "com.mv.qtlab_43.apk",
+      "package": "com.mv.qtlab",
+      "framework": "flutter",
+      "size_bytes": 18565531,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/com.mv.qtlab_43.apk",
+      "sha256": "0be7ed19193610b2797f7422c78af9bb907bfad752f5388e53aa9a99be71d6aa"
+    },
+    {
+      "filename": "com.paperlessnative.mobile_254.apk",
+      "package": "com.paperlessnative.mobile",
+      "framework": "react-native",
+      "size_bytes": 26197903,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/com.paperlessnative.mobile_254.apk",
+      "sha256": "9366b7e946b931cb43497566e24c96c5d9e10ab338254f644be1373fb3ed02f4"
+    },
+    {
+      "filename": "com.roufsyed.onekey_4.apk",
+      "package": "com.roufsyed.onekey",
+      "framework": "native",
+      "size_bytes": 6034852,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/com.roufsyed.onekey_4.apk",
+      "sha256": "924136c4416420d6f34cc1148fbe84bf76b55d10af75171c09720c62dd5c0f14"
+    },
+    {
+      "filename": "com.terokarvinen.x54ask_1010200.apk",
+      "package": "com.terokarvinen.x54ask",
+      "framework": "native",
+      "size_bytes": 13037003,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/com.terokarvinen.x54ask_1010200.apk",
+      "sha256": "f05781226bb84205caa5b5aa6a511afcb8df86de8bc4b53e33b7de34c2940e8a"
+    },
+    {
+      "filename": "com.yepgoryo.EggReturnsHome_1.apk",
+      "package": "com.yepgoryo.EggReturnsHome",
+      "framework": "native",
+      "size_bytes": 86888555,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "CC0-1.0",
+      "source_url": "https://f-droid.org/repo/com.yepgoryo.EggReturnsHome_1.apk",
+      "sha256": "74220e46faec9517e49d4472720577904ed80152d6d757d83bfd66a8ed4801b9"
+    },
+    {
+      "filename": "com.yosefario.nclientv3_425.apk",
+      "package": "com.yosefario.nclientv3",
+      "framework": "native",
+      "size_bytes": 87140918,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/com.yosefario.nclientv3_425.apk",
+      "sha256": "6ef094a13efa63246240370989433a5d8ccc0f54538f06062f5dc08c559f6c18"
+    },
+    {
+      "filename": "com.yubico.yubioath_703124.apk",
+      "package": "com.yubico.yubioath",
+      "framework": "flutter",
+      "size_bytes": 33082789,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/com.yubico.yubioath_703124.apk",
+      "sha256": "f44ec56bea8eda75c4965be210778c25673082dadf387cb2991c4ce6e0947ae6"
+    },
+    {
+      "filename": "dev.casraf.pantry_703.apk",
+      "package": "dev.casraf.pantry",
+      "framework": "flutter",
+      "size_bytes": 33909151,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/dev.casraf.pantry_703.apk",
+      "sha256": "ff09fbd683aed878d9f6cdce45b42434cfcb522f4d9209fcc3afa05b5a14af67"
+    },
+    {
+      "filename": "dev.lonami.klooni_860.apk",
+      "package": "dev.lonami.klooni",
+      "framework": "native",
+      "size_bytes": 2735506,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/dev.lonami.klooni_860.apk",
+      "sha256": "55641cdb5dba7f30c1d229cf8a34f390a8ff6b3f60cdff9b45d277919f33ce24"
+    },
+    {
+      "filename": "dev.x56.verify_4.apk",
+      "package": "dev.x56.verify",
+      "framework": "native",
+      "size_bytes": 5910726,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/dev.x56.verify_4.apk",
+      "sha256": "1d493463e651843baba4a30e64611038f1fb3cee463684715b96e472493fdb1a"
+    },
+    {
+      "filename": "eu.pretix.pretixscan.droid_103.apk",
+      "package": "eu.pretix.pretixscan.droid",
+      "framework": "native",
+      "size_bytes": 20123554,
+      "r8_proguard": false,
+      "sdks": [
+        "io/sentry"
+      ],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/eu.pretix.pretixscan.droid_103.apk",
+      "sha256": "45a5ae09f65dc1239ccc455d61437d357bcdf6dfade705a135f1fdfcb473faa7"
+    },
+    {
+      "filename": "eu.quelltext.counting_3.apk",
+      "package": "eu.quelltext.counting",
+      "framework": "native",
+      "size_bytes": 2413060,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "AGPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/eu.quelltext.counting_3.apk",
+      "sha256": "98fe65f21ff8e51918b94e80d25d99d52f5527d24a69dcd8dd9ca1a5da9b7a02"
+    },
+    {
+      "filename": "info.metadude.android.congress.schedule_121.apk",
+      "package": "info.metadude.android.congress.schedule",
+      "framework": "native",
+      "size_bytes": 8232654,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/info.metadude.android.congress.schedule_121.apk",
+      "sha256": "fa45df9eb8e1a82097714f140da7c177c71d33bc5a62476f7459e9bc31448840"
+    },
+    {
+      "filename": "io.github.nvlad1.function3danimator_26.apk",
+      "package": "io.github.nvlad1.function3danimator",
+      "framework": "native",
+      "size_bytes": 2551415,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/io.github.nvlad1.function3danimator_26.apk",
+      "sha256": "addb21a55a290c6623d71f7fded60039f8d631d9edba3fcbb551a80d6ab4e755"
+    },
+    {
+      "filename": "io.gresse.hugo.anecdote_23.apk",
+      "package": "io.gresse.hugo.anecdote",
+      "framework": "native",
+      "size_bytes": 1896431,
+      "r8_proguard": true,
+      "sdks": [
+        "ly/count/android"
+      ],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/io.gresse.hugo.anecdote_23.apk",
+      "sha256": "7ce6030b81be649452107bd7cbfa6f3b1f2402a3e1bf3c366b03c7d8f54eb17a"
+    },
+    {
+      "filename": "ir.hsn6.tpb_2.apk",
+      "package": "ir.hsn6.tpb",
+      "framework": "native",
+      "size_bytes": 18105408,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/ir.hsn6.tpb_2.apk",
+      "sha256": "37ffc01c030e3d24eb2e2129c8f91684ac5c97251ca0101f2759e57fbebe6c7f"
+    },
+    {
+      "filename": "nl.eventinfra.wifisetup_20231222.apk",
+      "package": "nl.eventinfra.wifisetup",
+      "framework": "native",
+      "size_bytes": 2405866,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/nl.eventinfra.wifisetup_20231222.apk",
+      "sha256": "aa0ca052e9e48ad7945f9aa535f5fd691018a5356a8ff95b0e5bf94662a54a10"
+    },
+    {
+      "filename": "org.andstatus.game2048_47.apk",
+      "package": "org.andstatus.game2048",
+      "framework": "native",
+      "size_bytes": 1359982,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "Apache-2.0",
+      "source_url": "https://f-droid.org/repo/org.andstatus.game2048_47.apk",
+      "sha256": "2d6707624623fe8857da271dcc19511ab52472ce1fee6ac23bc7f2ecf2e7eea9"
+    },
+    {
+      "filename": "org.brightdv.boxbox_42.apk",
+      "package": "org.brightdv.boxbox",
+      "framework": "flutter",
+      "size_bytes": 86709556,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/org.brightdv.boxbox_42.apk",
+      "sha256": "d2f70edc9fc06930e898e72408c7d4aa8124cdf6b4c44a452b8bc63e9b01240c"
+    },
+    {
+      "filename": "org.documentfoundation.libreoffice_135.apk",
+      "package": "org.documentfoundation.libreoffice",
+      "framework": "native",
+      "size_bytes": 87531289,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "MPL-2.0",
+      "source_url": "https://f-droid.org/repo/org.documentfoundation.libreoffice_135.apk",
+      "sha256": "e921bfb14170824572eb1e33643538803681226427948c245084f5e6356c3775"
+    },
+    {
+      "filename": "org.mattvchandler.a2050_190010010.apk",
+      "package": "org.mattvchandler.a2050",
+      "framework": "native",
+      "size_bytes": 5079962,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/org.mattvchandler.a2050_190010010.apk",
+      "sha256": "98a0e75e589c319093db56cf98bfa32d920b9436a9cbe7c30b32dcf7a4a6d284"
+    },
+    {
+      "filename": "org.og8.a1tox_1.apk",
+      "package": "org.og8.a1tox",
+      "framework": "native",
+      "size_bytes": 639637,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "MIT",
+      "source_url": "https://f-droid.org/repo/org.og8.a1tox_1.apk",
+      "sha256": "34895a84a638d53bd5ed57d134511eee9468f5461cb0e41874a1968ac256e4c8"
+    },
+    {
+      "filename": "org.secuso.privacyfriendly2048_100.apk",
+      "package": "org.secuso.privacyfriendly2048",
+      "framework": "native",
+      "size_bytes": 9294779,
+      "r8_proguard": false,
+      "sdks": [],
+      "license": "GPL-3.0-or-later",
+      "source_url": "https://f-droid.org/repo/org.secuso.privacyfriendly2048_100.apk",
+      "sha256": "02c799d3d582669daf2acf920093c68d2933f60aa937bb72fa2a805557233fe8"
+    },
+    {
+      "filename": "sh.haven.app_10171.apk",
+      "package": "sh.haven.app",
+      "framework": "native",
+      "size_bytes": 201405143,
+      "r8_proguard": true,
+      "sdks": [],
+      "license": "GPL-3.0-only",
+      "source_url": "https://f-droid.org/repo/sh.haven.app_10171.apk",
+      "sha256": "ce20b51fcebdae3d6cd18bc17e9384c3f85d157471b2c6c26f7286ea1b3fdeb1"
+    }
+  ]
+}
