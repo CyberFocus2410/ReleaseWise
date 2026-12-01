@@ -1,0 +1,650 @@
+{
+  "fixtures/rules/RULE-AND-001/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "edge",
+    "description": "targetSdkVersion=34 boundary (FAILED)",
+    "rule_id": "RULE-AND-001",
+    "sha256": "70368005864c1995c4b22c8ac29fa8bfd8e62079557f4929694328270648b2c2"
+  },
+  "fixtures/rules/RULE-AND-001/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "targetSdkVersion=36 >= 36 (PASSED)",
+    "rule_id": "RULE-AND-001",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-001/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "pos",
+    "description": "targetSdkVersion=35 < 36 (FAILED)",
+    "rule_id": "RULE-AND-001",
+    "sha256": "4b02930f8526cfad09e1b66645f1808a3fc5e387fb0a44cd52529c584d45355a"
+  },
+  "fixtures/rules/RULE-AND-003/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "852",
+    "case": "edge",
+    "description": "NSC cleartextTrafficPermitted=true (FAILED)",
+    "rule_id": "RULE-AND-003",
+    "sha256": "989f1e2f9bd0630899db9557d8eabce4ca1d695a3b710901e1c205e0dd206048"
+  },
+  "fixtures/rules/RULE-AND-003/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "no cleartext flag (PASSED)",
+    "rule_id": "RULE-AND-003",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-003/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "643",
+    "case": "pos",
+    "description": "usesCleartextTraffic=true (FAILED)",
+    "rule_id": "RULE-AND-003",
+    "sha256": "8f3b610f2e9e8fce06e974a60d56f8136902dbd70636bb89edc20c2d5f347072"
+  },
+  "fixtures/rules/RULE-AND-004/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "634",
+    "case": "edge",
+    "description": "debuggable=false explicit (PASSED)",
+    "rule_id": "RULE-AND-004",
+    "sha256": "4690c315acdfce4a73988c018b301aeb275fa31b7e1ba727d6d7dd1c3d1b9dde"
+  },
+  "fixtures/rules/RULE-AND-004/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "debuggable absent (PASSED)",
+    "rule_id": "RULE-AND-004",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-004/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "633",
+    "case": "pos",
+    "description": "debuggable=true (FAILED)",
+    "rule_id": "RULE-AND-004",
+    "sha256": "6db52d4a04679114977ea758f0ee61edfd609eb3a66bd6e7ef072d44fef97ab7"
+  },
+  "fixtures/rules/RULE-AND-005/edge.aab": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "814",
+    "case": "edge",
+    "description": "AAB Play App Signing -> NOT_APPLICABLE",
+    "rule_id": "RULE-AND-005",
+    "sha256": "7065dec340e768c78610d4877feebe593b4fe9771c75cef7aeb861121f5dcb6c"
+  },
+  "fixtures/rules/RULE-AND-005/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "Release signer (PASSED)",
+    "rule_id": "RULE-AND-005",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-005/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "613",
+    "case": "pos",
+    "description": "Android Debug signer (FAILED)",
+    "rule_id": "RULE-AND-005",
+    "sha256": "3ab514b411245e9bd8038347a1bd57336e94af38940c0bd34c631c393e9566bf"
+  },
+  "fixtures/rules/RULE-AND-006/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "648",
+    "case": "edge",
+    "description": "dataExtractionRules present (PASSED)",
+    "rule_id": "RULE-AND-006",
+    "sha256": "c4ff43069e7a5fb5056e18bd0be8fedcdc538c12dde1d3e1b0e80c20a8be2ce1"
+  },
+  "fixtures/rules/RULE-AND-006/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "635",
+    "case": "neg",
+    "description": "allowBackup=false (PASSED)",
+    "rule_id": "RULE-AND-006",
+    "sha256": "6cda4e1b99583f2a9f337322dd8224072c18857aff59eb917cb00bc1948a6bde"
+  },
+  "fixtures/rules/RULE-AND-006/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "pos",
+    "description": "allowBackup default without rules (FAILED)",
+    "rule_id": "RULE-AND-006",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-007/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "700",
+    "case": "edge",
+    "description": "exported provider with permission (PASSED)",
+    "rule_id": "RULE-AND-007",
+    "sha256": "c28bab6cebd5cf2902c7da76d36249fb65cda481c0e4b24887ed025447305256"
+  },
+  "fixtures/rules/RULE-AND-007/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "no unprotected exported components (PASSED)",
+    "rule_id": "RULE-AND-007",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-007/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "661",
+    "case": "pos",
+    "description": "exported provider without permission (FAILED)",
+    "rule_id": "RULE-AND-007",
+    "sha256": "4e0e13c575b2758e43ed4f0e302e6b2aca5d04221874aae4c37b548f17e3e9c7"
+  },
+  "fixtures/rules/RULE-AND-009/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "741",
+    "case": "edge",
+    "description": "non-secret text asset (PASSED)",
+    "rule_id": "RULE-AND-009",
+    "sha256": "192fb02baaeab1a6ff417089621229c3b8d1a707a73533bedb7f410f481f515d"
+  },
+  "fixtures/rules/RULE-AND-009/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "no embedded secrets (PASSED)",
+    "rule_id": "RULE-AND-009",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-009/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "751",
+    "case": "pos",
+    "description": "AKIA key in assets/prod.env (FAILED)",
+    "rule_id": "RULE-AND-009",
+    "sha256": "a39a16530f8ad9d0ed5720f1a61b28768d8cc2a715f935b51884877158741af3"
+  },
+  "fixtures/rules/RULE-AND-010/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "edge",
+    "description": "no version identifiers -> INSUFFICIENT_IDENTIFIERS",
+    "rule_id": "RULE-AND-010",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-010/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "755",
+    "case": "neg",
+    "description": "safe versioned lib (NOT_ASSESSED when opt-in off)",
+    "rule_id": "RULE-AND-010",
+    "sha256": "2b34887b1e25a9c6801e7cfa42272d5a0f5cc1cc6003099f2dcd5db3e9386f8d"
+  },
+  "fixtures/rules/RULE-AND-010/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "755",
+    "case": "pos",
+    "description": "versioned lib with OSV opt-in/vuln (FAILED with OSV or NOT_ASSESSED)",
+    "rule_id": "RULE-AND-010",
+    "sha256": "c0914ef1d49491dc5964b9216596b35c8401933c09402a246321750459b217f1"
+  },
+  "fixtures/rules/RULE-AND-011/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "604",
+    "case": "edge",
+    "description": "com.test.* placeholder ID (FAILED)",
+    "rule_id": "RULE-AND-011",
+    "sha256": "2850e202b0e41fe2f04e39eed458931de94e404707dd8e1e52423173a1d9932d"
+  },
+  "fixtures/rules/RULE-AND-011/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "607",
+    "case": "neg",
+    "description": "valid package ID (PASSED)",
+    "rule_id": "RULE-AND-011",
+    "sha256": "ab298bf7a4b46bedf2f89ca3f4674f5f72dcb99ad91e0ee0f3b6e8cc7ce58a90"
+  },
+  "fixtures/rules/RULE-AND-011/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "605",
+    "case": "pos",
+    "description": "com.example.* package ID (FAILED)",
+    "rule_id": "RULE-AND-011",
+    "sha256": "945b2823a955ae32d1facb5f47258f2ce9ee2b572d8565da7275e758ae0af14f"
+  },
+  "fixtures/rules/RULE-AND-012/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "891",
+    "case": "edge",
+    "description": "system CA only (PASSED)",
+    "rule_id": "RULE-AND-012",
+    "sha256": "f30d0d6836aafd725e3a449ec5152597bcd927f07ea6ab6597629d2034b5bf12"
+  },
+  "fixtures/rules/RULE-AND-012/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "no user CA trust (PASSED)",
+    "rule_id": "RULE-AND-012",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-012/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "889",
+    "case": "pos",
+    "description": "trusts user CA in release (FAILED)",
+    "rule_id": "RULE-AND-012",
+    "sha256": "591b750f12c19c54ab75026e753c14631124d708068ecf6def4952801d2478fa"
+  },
+  "fixtures/rules/RULE-AND-013/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "755",
+    "case": "edge",
+    "description": "autoVerify=true present (PASSED)",
+    "rule_id": "RULE-AND-013",
+    "sha256": "5f5a8872359b816896dd789e8ec26b299ab275a2de64fecdc13527945e208e8a"
+  },
+  "fixtures/rules/RULE-AND-013/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "neg",
+    "description": "no unverified app links (PASSED)",
+    "rule_id": "RULE-AND-013",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-013/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "729",
+    "case": "pos",
+    "description": "https BROWSABLE without autoVerify (FAILED)",
+    "rule_id": "RULE-AND-013",
+    "sha256": "5d037e3da5166f227fd99e36e1f16b5b7cce009bdd34a37d4c98ecfcf26f2d5c"
+  },
+  "fixtures/rules/RULE-AND-015/edge.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "608",
+    "case": "edge",
+    "description": "APK artifact -> NOT_APPLICABLE",
+    "rule_id": "RULE-AND-015",
+    "sha256": "33c3634b4a6562f46e913a5b68114d5ac46e8767919743927cef9a54b94fce10"
+  },
+  "fixtures/rules/RULE-AND-015/neg.aab": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "673",
+    "case": "neg",
+    "description": "valid AAB with BundleConfig.pb + base manifest + dex + resources (PASSED)",
+    "rule_id": "RULE-AND-015",
+    "sha256": "c1c6b3f57698f6d9bf4206429eb89c265e037cd5469bcb35ae68fd3309824b9f"
+  },
+  "fixtures/rules/RULE-AND-015/pos.aab": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "664",
+    "case": "pos",
+    "description": "structurally complete AAB with empty/invalid BundleConfig.pb (FAILED)",
+    "rule_id": "RULE-AND-015",
+    "sha256": "0f9572938e950d823f200fcf8c20ebe5dd36a8447e3a30c8b795a8f2bcab107f"
+  },
+  "fixtures/rules/RULE-IOS-001/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "edge",
+    "description": "DTSDKName 25.9 boundary (FAILED)",
+    "rule_id": "RULE-IOS-001",
+    "sha256": "05ca0fed708edd5824d6423ea4b949bb75840d593906eddd15012b50b39e480b"
+  },
+  "fixtures/rules/RULE-IOS-001/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "DTSDKName iphoneos26.0 >= 26 (PASSED)",
+    "rule_id": "RULE-IOS-001",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-001/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "pos",
+    "description": "DTSDKName iphoneos18.5 < 26 (FAILED)",
+    "rule_id": "RULE-IOS-001",
+    "sha256": "2abf54d0bf65c15a2b35d0bc251a29b2ab435bb9a9c398452d65ce6c17ce48c8"
+  },
+  "fixtures/rules/RULE-IOS-002/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "1435",
+    "case": "edge",
+    "description": "malformed PrivacyInfo.xcprivacy (FAILED)",
+    "rule_id": "RULE-IOS-002",
+    "sha256": "85c544ce40ad9ded965eb74e8da9f4ebc694a29c75974fac27805d42fdea4d2c"
+  },
+  "fixtures/rules/RULE-IOS-002/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "valid PrivacyInfo.xcprivacy (PASSED)",
+    "rule_id": "RULE-IOS-002",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-002/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "1671",
+    "case": "pos",
+    "description": "PrivacyInfo.xcprivacy with invalid schema type (FAILED)",
+    "rule_id": "RULE-IOS-002",
+    "sha256": "6292baa39b9ac2189ece36446d2b3973d1341cacbf27439d88a5ce2f83da1aff"
+  },
+  "fixtures/rules/RULE-IOS-003/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2041",
+    "case": "edge",
+    "description": "encrypted binary -> NOT_ASSESSED",
+    "rule_id": "RULE-IOS-003",
+    "sha256": "81d14dec167609add3c04ea82f43644eee4ea1669ce0e93eb08ebd6746b41d41"
+  },
+  "fixtures/rules/RULE-IOS-003/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2023",
+    "case": "neg",
+    "description": "stat symbol with FileTimestamp declared (PASSED)",
+    "rule_id": "RULE-IOS-003",
+    "sha256": "c887d028f662ee4b2d42179e07274be05e419a2a7afaeaf98e39c14cca66b889"
+  },
+  "fixtures/rules/RULE-IOS-003/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "1700",
+    "case": "pos",
+    "description": "stat symbol without FileTimestamp declaration (FAILED)",
+    "rule_id": "RULE-IOS-003",
+    "sha256": "2cf3fda03c103f30211d4d11c78de82d4f8fa87ea3bff8bc6fd18980c787f99a"
+  },
+  "fixtures/rules/RULE-IOS-005/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2117",
+    "case": "edge",
+    "description": "AVCaptureDevice with NSCameraUsageDescription (PASSED)",
+    "rule_id": "RULE-IOS-005",
+    "sha256": "1bd6cf5aec9545d982e650d728d2c04dd30c5edad76c2a0240c1f0279ad06b98"
+  },
+  "fixtures/rules/RULE-IOS-005/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2129",
+    "case": "neg",
+    "description": "CLLocationManager with valid purpose string (PASSED)",
+    "rule_id": "RULE-IOS-005",
+    "sha256": "312cecbe878418c10692b6f5906b7d3ff74eee67ea855b0cb1737a494eb728e6"
+  },
+  "fixtures/rules/RULE-IOS-005/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2035",
+    "case": "pos",
+    "description": "CLLocationManager without NSLocationWhenInUseUsageDescription (FAILED)",
+    "rule_id": "RULE-IOS-005",
+    "sha256": "3f297d6cb4cb3c87765808a510131740949c86b5d176cfd071d0061973ef7199"
+  },
+  "fixtures/rules/RULE-IOS-006/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2078",
+    "case": "edge",
+    "description": "purpose string < 10 chars (FAILED)",
+    "rule_id": "RULE-IOS-006",
+    "sha256": "5910ae550bfc86979667d959c449e19f0df820ff19434fae64a2cfe89002177b"
+  },
+  "fixtures/rules/RULE-IOS-006/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2109",
+    "case": "neg",
+    "description": "descriptive purpose string (PASSED)",
+    "rule_id": "RULE-IOS-006",
+    "sha256": "38086ae7f4aacf0e2fb4074761867d067c890e9c70014650a72b257a36f928a3"
+  },
+  "fixtures/rules/RULE-IOS-006/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2077",
+    "case": "pos",
+    "description": "placeholder TODO purpose string (FAILED)",
+    "rule_id": "RULE-IOS-006",
+    "sha256": "ad02463b19463bc61679a24916c4d542f508846d7365b7fa48e485160d8e6970"
+  },
+  "fixtures/rules/RULE-IOS-007/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2116",
+    "case": "edge",
+    "description": "explicit NSAllowsArbitraryLoads=false (PASSED)",
+    "rule_id": "RULE-IOS-007",
+    "sha256": "e09001f0889ebf57c8e85f7f92a7a19822dd3aed1adc1b03df5ab594ca47cd89"
+  },
+  "fixtures/rules/RULE-IOS-007/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "default strict ATS (PASSED)",
+    "rule_id": "RULE-IOS-007",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-007/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2115",
+    "case": "pos",
+    "description": "NSAllowsArbitraryLoads=true (FAILED)",
+    "rule_id": "RULE-IOS-007",
+    "sha256": "3e170d0ce70616bf8706f48f48e23e1b7e85569e40d10da0c21aea74db29dc4a"
+  },
+  "fixtures/rules/RULE-IOS-008/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2099",
+    "case": "edge",
+    "description": "ad-hoc ProvisionedDevices (FAILED for App Store)",
+    "rule_id": "RULE-IOS-008",
+    "sha256": "672e22ebd39299c838c7976e1004430a5d81f48e1733c3af20c45896b72b667f"
+  },
+  "fixtures/rules/RULE-IOS-008/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "App Store distribution profile (PASSED)",
+    "rule_id": "RULE-IOS-008",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-008/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2016",
+    "case": "pos",
+    "description": "get-task-allow=true dev profile (FAILED)",
+    "rule_id": "RULE-IOS-008",
+    "sha256": "82af5cfa7a37ee5beb2e0f54db95c470c030c4776ea9a5a4a083321cd3260d1e"
+  },
+  "fixtures/rules/RULE-IOS-010/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2041",
+    "case": "edge",
+    "description": "encrypted binary -> NOT_ASSESSED",
+    "rule_id": "RULE-IOS-010",
+    "sha256": "64611fe474cd16356acfa9921b8cf501f0f992ed35f0b9a300bbd39952f55221"
+  },
+  "fixtures/rules/RULE-IOS-010/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "Mach-O with MH_PIE (PASSED)",
+    "rule_id": "RULE-IOS-010",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-010/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "pos",
+    "description": "Mach-O without MH_PIE (FAILED)",
+    "rule_id": "RULE-IOS-010",
+    "sha256": "8d2f714c05d538f5055022c405fad8c9dfe441b8bf9050549d7ee5d238c6bbf8"
+  },
+  "fixtures/rules/RULE-IOS-011/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2162",
+    "case": "edge",
+    "description": "clean text file in bundle (PASSED)",
+    "rule_id": "RULE-IOS-011",
+    "sha256": "9430a5831f16e95dc6ec895b80b6135a8a0791a847369fe455253594a36af34c"
+  },
+  "fixtures/rules/RULE-IOS-011/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "no embedded secrets (PASSED)",
+    "rule_id": "RULE-IOS-011",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-011/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2182",
+    "case": "pos",
+    "description": "embedded secret in config.env (FAILED)",
+    "rule_id": "RULE-IOS-011",
+    "sha256": "02d292ab12465580e492ddc5d4a591a8ba0379891c1ea531abb47765fb57dbf0"
+  },
+  "fixtures/rules/RULE-IOS-012/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2207",
+    "case": "edge",
+    "description": "framework lacking version -> INSUFFICIENT_IDENTIFIERS",
+    "rule_id": "RULE-IOS-012",
+    "sha256": "41afb47c5e02b78d517ab813286642355a0a66fc114271bbb0b72bd1fbae1d18"
+  },
+  "fixtures/rules/RULE-IOS-012/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "no third-party frameworks (NOT_ASSESSED when opt-in off)",
+    "rule_id": "RULE-IOS-012",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-012/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2448",
+    "case": "pos",
+    "description": "versioned framework (NOT_ASSESSED without OSV opt-in)",
+    "rule_id": "RULE-IOS-012",
+    "sha256": "e6d90e384e262233e4d9fbd82a4c384ce4d2e30ce487ad424632e1b5cf9ae7df"
+  },
+  "fixtures/rules/RULE-IOS-013/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2016",
+    "case": "edge",
+    "description": "ITSAppUsesNonExemptEncryption=true declared (PASSED)",
+    "rule_id": "RULE-IOS-013",
+    "sha256": "94c634edc20de17d31a8c7b0c2a919f889bb9ed6bbed012be7bb69041ba5ffb8"
+  },
+  "fixtures/rules/RULE-IOS-013/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "ITSAppUsesNonExemptEncryption present (PASSED)",
+    "rule_id": "RULE-IOS-013",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-013/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "1625",
+    "case": "pos",
+    "description": "missing ITSAppUsesNonExemptEncryption (FAILED)",
+    "rule_id": "RULE-IOS-013",
+    "sha256": "1cf763a31c35e7b0a8b628c959c623c6d70625148326cd76690361582a755097"
+  },
+  "fixtures/rules/RULE-IOS-014/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2014",
+    "case": "edge",
+    "description": "two-part version format (PASSED)",
+    "rule_id": "RULE-IOS-014",
+    "sha256": "a3dcc1915914e8fc56e648e0a1c9ed79440293900cc2d926a990a1eb449424ef"
+  },
+  "fixtures/rules/RULE-IOS-014/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "valid bundle ID and semver (PASSED)",
+    "rule_id": "RULE-IOS-014",
+    "sha256": "528cc1caaad1770d50017eb60f920ef96c04fd618aa4195f042872e853bf182b"
+  },
+  "fixtures/rules/RULE-IOS-014/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2016",
+    "case": "pos",
+    "description": "placeholder bundle ID + bad version (FAILED)",
+    "rule_id": "RULE-IOS-014",
+    "sha256": "579423f808612c46ebdb6165bef8acbf2a2d0572783f812b5b7aaa282bb63fd3"
+  },
+  "fixtures/rules/RULE-IOS-015/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "edge",
+    "description": "manual Xcode validation -> NOT_ASSESSED",
+    "rule_id": "RULE-IOS-015",
+    "sha256": "a2afc62e52ea209ee4e027babf6af91d1681491ca7253c02a700d0b233988c95"
+  },
+  "fixtures/rules/RULE-IOS-015/neg.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "neg",
+    "description": "manual Xcode validation -> NOT_ASSESSED",
+    "rule_id": "RULE-IOS-015",
+    "sha256": "133f553982cf8bf27e6ba72ccbd9af07cbd67ef525ed237545627b24d88d824c"
+  },
+  "fixtures/rules/RULE-IOS-015/pos.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2017",
+    "case": "pos",
+    "description": "manual Xcode validation -> NOT_ASSESSED",
+    "rule_id": "RULE-IOS-015",
+    "sha256": "08a2a165b4762a86672bda59f7d3fecb6fafda383bf62a70d0fd2ee1c61427cc"
+  },
+  "fixtures/rules/RULE-XPL-004/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2019",
+    "case": "edge",
+    "description": "missing listing -> NOT_ASSESSED",
+    "rule_id": "RULE-XPL-004",
+    "sha256": "d77133bd394ef80ae2a361ffa03b8ae72bd7fcb83cc70bfdc20f27cf108aa374"
+  },
+  "fixtures/rules/RULE-XPL-004/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "609",
+    "case": "neg",
+    "description": "clean listing title -> PASSED",
+    "rule_id": "RULE-XPL-004",
+    "sha256": "81e5cc0ee4d43c51e250179030700cf2dc2baa56c0b3d90476ddc46ecdb5e5b0"
+  },
+  "fixtures/rules/RULE-XPL-004/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "609",
+    "case": "pos",
+    "description": "listing title='TODO App' -> FAILED",
+    "rule_id": "RULE-XPL-004",
+    "sha256": "79119c44a33798ef28f922380066037e5a50d3e946058cc76eb49e6d92bd553e"
+  },
+  "fixtures/rules/RULE-XPL-009/edge.ipa": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "2019",
+    "case": "edge",
+    "description": "no prior baseline -> NOT_APPLICABLE",
+    "rule_id": "RULE-XPL-009",
+    "sha256": "851ca6f12eb92cee47517f62c964ebf2309c4b2d34099cc2d2d4394cc4a0e670"
+  },
+  "fixtures/rules/RULE-XPL-009/neg.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "609",
+    "case": "neg",
+    "description": "current_high_critical <= previous -> PASSED",
+    "rule_id": "RULE-XPL-009",
+    "sha256": "2faa239ff361ea5ee0ffa92b036646a44bfa7c0ba7645d0212f2981de4f1c1e6"
+  },
+  "fixtures/rules/RULE-XPL-009/pos.apk": {
+    "builder": "fixtures/builders/build_rule_fixtures.py",
+    "bytes": "609",
+    "case": "pos",
+    "description": "current_high_critical > previous -> FAILED",
+    "rule_id": "RULE-XPL-009",
+    "sha256": "60ec5e6e964c1ee1afae8ba345f6e50c7522a83904c12e728f387eb03987613a"
+  }
+}
