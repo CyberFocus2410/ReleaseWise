@@ -1,0 +1,10 @@
+.git
+.venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+apps/web/node_modules
+apps/web/.next
+apps/web/test-results
+apps/web/playwright-report
+fixtures/fuzz-crashes
