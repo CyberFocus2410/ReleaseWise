@@ -22,6 +22,7 @@ interface ScanOut {
   id: string;
   build_id: string;
   status: string;
+  canary_snapshot?: Record<string, string>;
   started_at: string;
   finished_at: string | null;
 }
@@ -495,6 +496,11 @@ export default function ProjectWorkspacePage() {
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-semibold">
                 Scan: <span className="font-mono">{activeScan.status}</span>
+                {activeScan.status === "QUEUED" && activeScan.canary_snapshot?.queue_note && (
+                  <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                    {activeScan.canary_snapshot.queue_note}
+                  </span>
+                )}
               </h2>
               {scans.length > 1 && (
                 <select

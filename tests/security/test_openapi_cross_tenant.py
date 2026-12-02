@@ -42,9 +42,7 @@ async def test_every_openapi_endpoint_rejects_unauthenticated_and_cross_tenant()
     public_jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private_key.public_key()))
     public_jwk["kid"] = "sec-k1"
     jwks_client = httpx.AsyncClient(
-        transport=httpx.MockTransport(
-            lambda _r: httpx.Response(200, json={"keys": [public_jwk]})
-        )
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json={"keys": [public_jwk]}))
     )
     verifier = OIDCVerifier(
         issuer="https://oidc.example.invalid",

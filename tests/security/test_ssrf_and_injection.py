@@ -38,9 +38,7 @@ async def test_fx4_production_cookie_secure_and_csp_headers() -> None:
     public_jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private_key.public_key()))
     public_jwk["kid"] = "prod-k1"
     jwks_client = httpx.AsyncClient(
-        transport=httpx.MockTransport(
-            lambda _r: httpx.Response(200, json={"keys": [public_jwk]})
-        )
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json={"keys": [public_jwk]}))
     )
     verifier = OIDCVerifier(
         issuer="https://auth.prod.example.com",

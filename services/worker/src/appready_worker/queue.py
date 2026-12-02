@@ -5,6 +5,8 @@ Implements architecture.md §3.4, DEC-011, FR-SCN-009, and NFR-REL-003.
 
 from __future__ import annotations
 
+import json
+import random
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -32,11 +34,21 @@ class RetryDecision:
     error_code: str | None
 
 
+CAPACITY_RETRY_CAP = 6
+
+
 def compute_backoff_seconds(
-    attempts: int, *, base_seconds: float = 2.0, cap_seconds: float = 60.0
+    attempts: int,
+    *,
+    base_seconds: float = 1.0,
+    cap_seconds: float = 30.0,
+    jitter: bool = True,
 ) -> float:
-    """Compute bounded exponential backoff for transient retries (e.g. sandbox 429)."""
-    return float(min(cap_seconds, base_seconds * (2 ** max(0, attempts - 1))))
+    """Compute bounded exponential backoff with optional jitter for transient retries."""
+    exp = min(cap_seconds, base_seconds * (2 ** max(0, attempts - 1)))
+    if not jitter:
+        return float(exp)
+    return float(min(cap_seconds, exp * random.uniform(0.75, 1.25)))
 
 
 def compute_failure_transition(
@@ -200,6 +212,51 @@ class PostgresJobQueue:
             },
         )
         return decision
+
+    async def mark_capacity_retry(
+        self,
+        session: AsyncSession,
+        *,
+        job_id: uuid.UUID,
+        error_code: ErrorCodeEnum,
+        backoff_until: datetime,
+        max_capacity_retries: int = CAPACITY_RETRY_CAP,
+    ) -> tuple[RetryDecision, int]:
+        """Re-queue a capacity-limited (429) job without consuming failure retry attempts."""
+        row = (
+            await session.execute(
+                text("SELECT payload FROM job_queue WHERE id = :job_id FOR UPDATE"),
+                {"job_id": job_id},
+            )
+        ).one()
+        payload = dict(row[0] or {})
+        cap_retries = int(payload.get("_capacity_retries", 0)) + 1
+        payload["_capacity_retries"] = cap_retries
+        if cap_retries < max_capacity_retries:
+            decision = RetryDecision(
+                next_status=JobStatusEnum.FAILED_RETRYABLE, error_code=error_code.value
+            )
+            next_lease: datetime | None = backoff_until
+        else:
+            decision = RetryDecision(
+                next_status=JobStatusEnum.FAILED_FINAL, error_code=error_code.value
+            )
+            next_lease = None
+        await session.execute(
+            text(
+                "UPDATE job_queue SET status = :status, error_code = :err, "
+                "attempts = GREATEST(0, attempts - 1), payload = CAST(:payload AS jsonb), "
+                "lease_expires_at = :next_lease, locked_by = NULL WHERE id = :job_id"
+            ),
+            {
+                "job_id": job_id,
+                "status": decision.next_status.value,
+                "err": decision.error_code,
+                "payload": json.dumps(payload),
+                "next_lease": next_lease,
+            },
+        )
+        return decision, cap_retries
 
     async def reap_expired_leases(
         self,

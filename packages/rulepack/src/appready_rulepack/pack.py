@@ -47,9 +47,7 @@ def validate_rule_fixtures(rule: RuleDefinition) -> None:
     """Reject any rule whose fixtures are not distinct or mismatch its platform (Round 4 Item 1)."""
     all_paths = [rule.fixtures.positive, rule.fixtures.negative, *rule.fixtures.edge]
     if len(set(all_paths)) < 3:
-        raise RulePackError(
-            f"Rule {rule.id} fixtures must be 3 distinct files (got {all_paths})."
-        )
+        raise RulePackError(f"Rule {rule.id} fixtures must be 3 distinct files (got {all_paths}).")
     if rule.platform.value == "CROSS":
         allowed_exts = {".apk", ".aab", ".ipa"}
     elif rule.platform.value == "ANDROID":

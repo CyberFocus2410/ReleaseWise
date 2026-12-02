@@ -27,9 +27,7 @@ def upgrade() -> None:
         """
     )
     op.execute("GRANT USAGE ON SCHEMA public TO appready_ai;")
-    op.execute(
-        "GRANT SELECT ON findings, finding_occurrences, rules, rule_sources TO appready_ai;"
-    )
+    op.execute("GRANT SELECT ON findings, finding_occurrences, rules, rule_sources TO appready_ai;")
 
 
 def downgrade() -> None:

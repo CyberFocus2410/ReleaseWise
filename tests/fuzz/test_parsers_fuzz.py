@@ -90,6 +90,4 @@ def test_replay_saved_fuzz_crashes() -> None:
                 parse_macho_64(raw)
     for f in sorted(crash_dir.glob("*.apk")):
         with tempfile.TemporaryDirectory() as td, contextlib.suppress(IntakeError):
-            validate_and_extract_artifact(
-                f, declared_filename=f.name, extract_dir=Path(td) / "ext"
-            )
+            validate_and_extract_artifact(f, declared_filename=f.name, extract_dir=Path(td) / "ext")

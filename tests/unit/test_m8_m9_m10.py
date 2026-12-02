@@ -60,10 +60,7 @@ def test_m8_orchestration_invariants_and_dedup() -> None:
         is ScanStatusEnum.COMPLETE_WITH_GAPS
     )
     # Missing check -> FAILED (never silent partial COMPLETE)
-    assert (
-        compute_scan_status([passed], expected_applicable_count=2)
-        is ScanStatusEnum.FAILED
-    )
+    assert compute_scan_status([passed], expected_applicable_count=2) is ScanStatusEnum.FAILED
     assert verify_scan_integrity(2, 2)
     assert not verify_scan_integrity(1, 2)
 

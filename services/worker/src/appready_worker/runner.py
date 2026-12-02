@@ -53,7 +53,11 @@ from appready_worker.extractor import (
     extract_zip_to_dir,
 )
 from appready_worker.intake import IntakeError, validate_and_extract_artifact
-from appready_worker.queue import PostgresJobQueue, compute_backoff_seconds
+from appready_worker.queue import (
+    CAPACITY_RETRY_CAP,
+    PostgresJobQueue,
+    compute_backoff_seconds,
+)
 from appready_worker.sandbox import (
     SandboxExecutionError,
     parse_in_sandbox,
@@ -422,6 +426,10 @@ async def process_one_job(
                     if has_gap
                     else ScanStatusEnum.COMPLETE.value
                 )
+                if "queue_note" in (scan_row.canary_snapshot or {}):
+                    snap = dict(scan_row.canary_snapshot)
+                    snap.pop("queue_note", None)
+                    scan_row.canary_snapshot = snap
                 scan_row.finished_at = datetime.now(UTC)
 
         async with session_factory() as session, session.begin():
@@ -433,22 +441,42 @@ async def process_one_job(
         err_code = (
             exc.error_code if isinstance(exc, SandboxExecutionError) else ErrorCodeEnum.ENGINE_CRASH
         )
-        backoff_until = (
-            datetime.now(UTC) + timedelta(seconds=compute_backoff_seconds(leased.attempts))
-            if is_429
-            else None
-        )
         async with session_factory() as session, session.begin():
-            decision = await queue.mark_failed(
-                session,
-                job_id=leased.id,
-                attempts=leased.attempts,
-                max_attempts=leased.max_attempts,
-                error_code=err_code,
-                retryable=is_429,
-                backoff_until=backoff_until,
-            )
-        if decision.next_status == JobStatusEnum.FAILED_FINAL:
+            if is_429:
+                cap_attempt = int(leased.payload.get("_capacity_retries", 0)) + 1
+                backoff_until = datetime.now(UTC) + timedelta(
+                    seconds=compute_backoff_seconds(cap_attempt, jitter=True)
+                )
+                decision, _ = await queue.mark_capacity_retry(
+                    session,
+                    job_id=leased.id,
+                    error_code=err_code,
+                    backoff_until=backoff_until,
+                    max_capacity_retries=CAPACITY_RETRY_CAP,
+                )
+            else:
+                decision = await queue.mark_failed(
+                    session,
+                    job_id=leased.id,
+                    attempts=leased.attempts,
+                    max_attempts=leased.max_attempts,
+                    error_code=err_code,
+                    retryable=False,
+                )
+        if decision.next_status == JobStatusEnum.FAILED_RETRYABLE and is_429:
+            if leased.job_type == "scan" and "scan_id" in leased.payload:
+                async with tenant_session(session_factory, leased.org_id) as ts:
+                    sc = (
+                        await ts.execute(
+                            select(Scan).where(Scan.id == uuid.UUID(str(leased.payload["scan_id"])))
+                        )
+                    ).scalar_one_or_none()
+                    if sc is not None:
+                        sc.canary_snapshot = {
+                            **(sc.canary_snapshot or {}),
+                            "queue_note": "Queued: high load",
+                        }
+        elif decision.next_status == JobStatusEnum.FAILED_FINAL:
             if leased.job_type == "scan" and "scan_id" in leased.payload:
                 async with tenant_session(session_factory, leased.org_id) as ts:
                     sc = (

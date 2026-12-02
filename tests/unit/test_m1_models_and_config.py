@@ -128,10 +128,9 @@ def test_every_tenant_table_has_rls_in_migration() -> None:
         "rules",
         "rule_sources",
         "engine_health",
+        "alert_states",
     }
-    expected_tenant = {
-        name for name in Base.metadata.tables if name not in non_tenant_tables
-    }
+    expected_tenant = {name for name in Base.metadata.tables if name not in non_tenant_tables}
     assert set(mod.TENANT_TABLES) == expected_tenant
     for table_name in expected_tenant:
         table = Base.metadata.tables[table_name]

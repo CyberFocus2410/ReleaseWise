@@ -151,14 +151,14 @@ async def test_worker_requeues_on_429_with_backoff_and_marks_failed_after_cap(
             )
 
         queue = PostgresJobQueue(lease_seconds=60)
-        # Attempt 1 -> 429 -> FAILED_RETRYABLE with backoff (attempts=1 < max_attempts=2)
+        # Attempt 1 -> 429 -> FAILED_RETRYABLE with backoff & capacity_retries=1 (attempts stays 0)
         ran1 = await process_one_job(fac, _DummyS3(), _DummyAv(), [], queue, "w-test")  # type: ignore[arg-type]
         assert ran1 is True
         async with fac() as s:
             row1 = (
                 await s.execute(
                     text(
-                        "SELECT status, attempts, error_code, lease_expires_at "
+                        "SELECT status, attempts, error_code, lease_expires_at, payload "
                         "FROM job_queue WHERE id = :id"
                     ),
                     {"id": jid},
@@ -166,15 +166,16 @@ async def test_worker_requeues_on_429_with_backoff_and_marks_failed_after_cap(
             ).one()
             sc1 = (await s.execute(select(Scan).where(Scan.id == sid))).scalar_one()
         assert row1[0] == "FAILED_RETRYABLE"
-        assert row1[1] == 1
+        assert row1[1] == 0
         assert row1[2] == "RESOURCE_LIMIT"
         assert row1[3] is not None and row1[3] > now
-        assert sc1.status != ScanStatusEnum.FAILED.value
-        assert compute_backoff_seconds(1) == 2.0
-        assert compute_backoff_seconds(2) == 4.0
+        assert row1[4].get("_capacity_retries") == 1
+        assert sc1.canary_snapshot.get("queue_note") == "Queued: high load"
+        assert 0.75 <= compute_backoff_seconds(1, jitter=True) <= 1.25
         print(
-            f"ATTEMPT_1 status={row1[0]} attempts={row1[1]} error_code={row1[2]} "
-            f"backoff_until={row1[3].isoformat()} scan_status={sc1.status}"
+            f"ATTEMPT_1 status={row1[0]} cap_retries={row1[4].get('_capacity_retries')} "
+            f"attempts={row1[1]} error_code={row1[2]} "
+            f"queue_note={sc1.canary_snapshot.get('queue_note')}"
         )
 
         # Backoff still active -> lease_next skips our job until backoff expires
@@ -183,19 +184,20 @@ async def test_worker_requeues_on_429_with_backoff_and_marks_failed_after_cap(
             assert skipped is None or skipped.id != jid
             await s.rollback()
 
-        # Simulate backoff elapsed -> Attempt 2 -> 429 -> FAILED_FINAL + Scan FAILED
-        async with fac() as s, s.begin():
-            await s.execute(
-                text("UPDATE job_queue SET lease_expires_at = :past WHERE id = :id"),
-                {"id": jid, "past": now - timedelta(seconds=1)},
-            )
-        ran2 = await process_one_job(fac, _DummyS3(), _DummyAv(), [], queue, "w-test")  # type: ignore[arg-type]
-        assert ran2 is True
+        # Simulate remaining capacity retries up to cap=6 -> FAILED_FINAL + Scan FAILED
+        for _ in range(5):
+            async with fac() as s, s.begin():
+                await s.execute(
+                    text("UPDATE job_queue SET lease_expires_at = :past WHERE id = :id"),
+                    {"id": jid, "past": now - timedelta(seconds=1)},
+                )
+            ran_n = await process_one_job(fac, _DummyS3(), _DummyAv(), [], queue, "w-test")  # type: ignore[arg-type]
+            assert ran_n is True
         async with fac() as s:
             row2 = (
                 await s.execute(
                     text(
-                        "SELECT status, attempts, error_code, lease_expires_at "
+                        "SELECT status, attempts, error_code, lease_expires_at, payload "
                         "FROM job_queue WHERE id = :id"
                     ),
                     {"id": jid},
@@ -203,13 +205,13 @@ async def test_worker_requeues_on_429_with_backoff_and_marks_failed_after_cap(
             ).one()
             sc2 = (await s.execute(select(Scan).where(Scan.id == sid))).scalar_one()
         assert row2[0] == "FAILED_FINAL"
-        assert row2[1] == 2
+        assert row2[4].get("_capacity_retries") == 6
         assert row2[2] == "RESOURCE_LIMIT"
         assert row2[3] is None
         assert sc2.status == ScanStatusEnum.FAILED.value
         print(
-            f"ATTEMPT_2 status={row2[0]} attempts={row2[1]} error_code={row2[2]} "
-            f"scan_status={sc2.status}"
+            f"ATTEMPT_6 status={row2[0]} cap_retries={row2[4].get('_capacity_retries')} "
+            f"error_code={row2[2]} scan_status={sc2.status}"
         )
     finally:
         async with fac() as s, s.begin():

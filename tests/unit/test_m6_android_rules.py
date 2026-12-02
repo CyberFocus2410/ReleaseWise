@@ -390,9 +390,7 @@ def test_android_active_rules_positive_negative_edge() -> None:
     assert (
         execute_rule(
             _rule("RULE-AND-009", "android.secrets"),
-            RuleEvalContext(
-                PlatformEnum.ANDROID, ArtifactTypeEnum.APK, {"secrets": []}, {}, today
-            ),
+            RuleEvalContext(PlatformEnum.ANDROID, ArtifactTypeEnum.APK, {"secrets": []}, {}, today),
             EVALUATOR_REGISTRY["android.secrets"],
         ).result
         is CheckResultEnum.PASSED

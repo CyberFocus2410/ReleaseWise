@@ -130,11 +130,7 @@ def extract_android_evidence(
         )
 
     native_abis = sorted(
-        {
-            so.parent.name
-            for so in extract_dir.glob("lib/*/*.so")
-            if so.parent.name
-        }
+        {so.parent.name for so in extract_dir.glob("lib/*/*.so") if so.parent.name}
     )
 
     return {

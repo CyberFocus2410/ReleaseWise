@@ -124,9 +124,7 @@ class OrgSettings(Base):
     ai_explanation_enabled: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default="false"
     )
-    telemetry_enabled: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, server_default="false"
-    )
+    telemetry_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     updated_at: Mapped[datetime] = _created_at()
 
 
@@ -522,3 +520,19 @@ class JobQueue(Base):
     locked_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = _created_at()
+
+
+class AlertState(Base):
+    """Persisted §7.5 alert dedup & delivery-retry state."""
+
+    __tablename__ = "alert_states"
+
+    name: Mapped[str] = mapped_column(String(64), primary_key=True)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False)
+    detail: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    next_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

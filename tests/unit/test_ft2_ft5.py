@@ -36,9 +36,7 @@ async def test_ft2_osv_client_returns_vulns_caches_and_fails_typed() -> None:
     await client.aclose()
 
     # Provider unreachable -> OsvUnavailableError
-    err_client = httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda _r: httpx.Response(503))
-    )
+    err_client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _r: httpx.Response(503)))
     osv_err = OsvClient(base_url="https://osv.local/v1", http_client=err_client)
     with pytest.raises(OsvUnavailableError):
         await osv_err.query_package(coord)

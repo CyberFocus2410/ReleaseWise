@@ -53,8 +53,7 @@ def correlate_sdk_declarations(
                     sdk_id=sdk_id,
                     outcome=CorrelationOutcome.NOT_ASSESSED,
                     message=(
-                        f"Detected unclassified SDK '{sdk_id}'; verify its data practices "
-                        "manually."
+                        f"Detected unclassified SDK '{sdk_id}'; verify its data practices manually."
                     ),
                     needs_review=True,
                 )

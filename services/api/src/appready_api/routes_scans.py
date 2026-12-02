@@ -225,9 +225,7 @@ async def list_declarations(
     org_id: Annotated[uuid.UUID, Query()],
     principal: AuthenticatedPrincipal = Depends(_get_principal),  # noqa: B008
 ) -> list[DeclarationOut]:
-    await _require_user_and_role(
-        request, org_id, principal, Permission.VIEW_FINDINGS_AND_REPORTS
-    )
+    await _require_user_and_role(request, org_id, principal, Permission.VIEW_FINDINGS_AND_REPORTS)
     factory = _session_factory(request)
     async with tenant_session(factory, org_id) as session:
         proj = (
@@ -241,12 +239,16 @@ async def list_declarations(
                 detail="Project not found.",
             )
         rows = (
-            await session.execute(
-                select(DeclarationSet)
-                .where(DeclarationSet.project_id == project_id)
-                .order_by(DeclarationSet.version.desc())
+            (
+                await session.execute(
+                    select(DeclarationSet)
+                    .where(DeclarationSet.project_id == project_id)
+                    .order_by(DeclarationSet.version.desc())
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         return [
             DeclarationOut(
                 id=d.id,
@@ -438,13 +440,17 @@ async def list_project_scans(
     factory = _session_factory(request)
     async with tenant_session(factory, org_id) as session:
         rows = (
-            await session.execute(
-                select(Scan)
-                .join(Build, Scan.build_id == Build.id)
-                .where(Build.project_id == project_id)
-                .order_by(Scan.started_at.desc())
+            (
+                await session.execute(
+                    select(Scan)
+                    .join(Build, Scan.build_id == Build.id)
+                    .where(Build.project_id == project_id)
+                    .order_by(Scan.started_at.desc())
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         return [
             ScanOut(
                 id=s.id,
@@ -501,12 +507,16 @@ async def list_scan_checks(
     factory = _session_factory(request)
     async with tenant_session(factory, org_id) as session:
         rows = (
-            await session.execute(
-                select(CheckResult)
-                .where(CheckResult.scan_id == scan_id)
-                .order_by(CheckResult.rule_id)
+            (
+                await session.execute(
+                    select(CheckResult)
+                    .where(CheckResult.scan_id == scan_id)
+                    .order_by(CheckResult.rule_id)
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         return [
             CheckResultOut(
                 id=r.id,
@@ -661,9 +671,7 @@ async def get_ai_explanation(
     org_id: Annotated[uuid.UUID, Query()],
     principal: AuthenticatedPrincipal = Depends(_get_principal),  # noqa: B008
 ) -> dict[str, object]:
-    await _require_user_and_role(
-        request, org_id, principal, Permission.VIEW_FINDINGS_AND_REPORTS
-    )
+    await _require_user_and_role(request, org_id, principal, Permission.VIEW_FINDINGS_AND_REPORTS)
     factory = _session_factory(request)
     async with tenant_session(factory, org_id) as session:
         f = (
@@ -681,9 +689,7 @@ async def get_ai_explanation(
         ).scalar_one()
         occ = (
             await session.execute(
-                select(FindingOccurrence)
-                .where(FindingOccurrence.finding_id == f.id)
-                .limit(1)
+                select(FindingOccurrence).where(FindingOccurrence.finding_id == f.id).limit(1)
             )
         ).scalar_one_or_none()
         steps = (
@@ -739,8 +745,10 @@ async def create_report(
             await session.execute(select(Project).where(Project.id == build.project_id))
         ).scalar_one()
         checks = (
-            await session.execute(select(CheckResult).where(CheckResult.scan_id == scan_id))
-        ).scalars().all()
+            (await session.execute(select(CheckResult).where(CheckResult.scan_id == scan_id)))
+            .scalars()
+            .all()
+        )
         counts = build_summary_counts([(CheckResultEnum(c.result), None) for c in checks])
         snap = ReportSnapshot(
             project_name=proj.name,
@@ -956,10 +964,10 @@ async def list_audit_events(
     factory = _session_factory(request)
     async with tenant_session(factory, org_id) as session:
         rows = (
-            await session.execute(
-                select(AuditEvent).order_by(AuditEvent.at.desc()).limit(limit)
-            )
-        ).scalars().all()
+            (await session.execute(select(AuditEvent).order_by(AuditEvent.at.desc()).limit(limit)))
+            .scalars()
+            .all()
+        )
         return [
             AuditEventOut(
                 id=e.id,

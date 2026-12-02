@@ -38,9 +38,7 @@ async def test_cross_org_returns_404_with_audit_event() -> None:
     public_jwk["kid"] = "k1"
 
     jwks_client = httpx.AsyncClient(
-        transport=httpx.MockTransport(
-            lambda _r: httpx.Response(200, json={"keys": [public_jwk]})
-        )
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json={"keys": [public_jwk]}))
     )
     verifier = OIDCVerifier(
         issuer="https://oidc.example.invalid",

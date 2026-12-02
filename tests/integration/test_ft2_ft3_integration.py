@@ -200,9 +200,7 @@ async def test_ft1_declaration_version_history_and_scan_pinning() -> None:
     pub_jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private_key.public_key()))
     pub_jwk["kid"] = "ft1-k1"
     jwks_client = httpx.AsyncClient(
-        transport=httpx.MockTransport(
-            lambda _req: httpx.Response(200, json={"keys": [pub_jwk]})
-        )
+        transport=httpx.MockTransport(lambda _req: httpx.Response(200, json={"keys": [pub_jwk]}))
     )
     verifier = OIDCVerifier(
         issuer="https://oidc.example.invalid",

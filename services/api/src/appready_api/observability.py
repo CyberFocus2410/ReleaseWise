@@ -5,11 +5,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import smtplib
 import time
 import uuid
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from email.message import EmailMessage
 from typing import Any, Protocol
 
 import httpx
@@ -17,6 +19,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from appready_api.db.models import (
+    AlertState,
     Build,
     CheckResult,
     EngineHealth,
@@ -267,25 +270,74 @@ async def run_scheduled_retention_job(
 
 
 class AlertDispatcher:
-    """Routes §7.5 alerts to a webhook/email target with dedup, resolve, and failure tracking."""
+    """Routes §7.5 alerts via webhook & SMTP with Postgres dedup, retry backoff, and heartbeat."""
 
-    def __init__(self, *, webhook_url: str | None = None, email_to: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        webhook_url: str | None = None,
+        email_to: str | None = None,
+        email_from: str = "alerts@appready.invalid",
+        smtp_host: str | None = None,
+        smtp_port: int = 25,
+        heartbeat_url: str | None = None,
+    ) -> None:
         self.webhook_url = webhook_url
         self.email_to = email_to
+        self.email_from = email_from
+        self.smtp_host = smtp_host
+        self.smtp_port = smtp_port
+        self.heartbeat_url = heartbeat_url
         self.active_alerts: dict[str, AlertEvent] = {}
 
-    def _post_event(self, payload: dict[str, Any]) -> bool:
-        if not self.webhook_url:
+    def _send_smtp(self, payload: dict[str, Any]) -> bool:
+        if not self.smtp_host or not self.email_to:
             return True
+        msg = EmailMessage()
+        msg["Subject"] = (
+            f"[AppReady {payload['severity']}] {payload['event'].upper()}: {payload['alert']}"
+        )
+        msg["From"] = self.email_from
+        msg["To"] = self.email_to
+        msg.set_content(json.dumps(payload, indent=2))
         try:
-            resp = httpx.post(self.webhook_url, json=payload, timeout=5.0)
-            if 200 <= resp.status_code < 300:
-                METRICS.inc("appready_alert_deliveries_total", f'event="{payload["event"]}"')
-                return True
+            with smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=5.0) as smtp:
+                smtp.send_message(msg)
+            METRICS.inc("appready_alert_email_deliveries_total", f'event="{payload["event"]}"')
+            return True
+        except OSError:
             METRICS.inc("appready_alert_delivery_failures_total")
             return False
+
+    def _post_event(self, payload: dict[str, Any]) -> bool:
+        ok = True
+        if self.webhook_url:
+            try:
+                resp = httpx.post(self.webhook_url, json=payload, timeout=5.0)
+                if 200 <= resp.status_code < 300:
+                    METRICS.inc("appready_alert_deliveries_total", f'event="{payload["event"]}"')
+                else:
+                    METRICS.inc("appready_alert_delivery_failures_total")
+                    ok = False
+            except httpx.HTTPError:
+                METRICS.inc("appready_alert_delivery_failures_total")
+                ok = False
+        if not self._send_smtp(payload):
+            ok = False
+        return ok
+
+    def send_heartbeat(self) -> bool:
+        """Send periodic 'alerting alive' ping to configured external heartbeat URL."""
+        if not self.heartbeat_url:
+            return False
+        try:
+            resp = httpx.post(
+                self.heartbeat_url,
+                json={"status": "alerting alive", "timestamp": datetime.now(UTC).isoformat()},
+                timeout=5.0,
+            )
+            return 200 <= resp.status_code < 300
         except httpx.HTTPError:
-            METRICS.inc("appready_alert_delivery_failures_total")
             return False
 
     def dispatch(self, alerts: list[AlertEvent]) -> dict[str, Any]:
@@ -336,6 +388,117 @@ class AlertDispatcher:
             "deduped": deduped,
             "resolved": sent_resolved,
             "failed": failed,
+        }
+
+    async def dispatch_persisted(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        alerts: list[AlertEvent],
+        *,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Persist dedup/retry state in Postgres so it survives process restarts."""
+        current = now or datetime.now(UTC)
+        current_by_name = {a.name: a for a in alerts}
+        sent_firing: list[str] = []
+        deduped: list[str] = []
+        sent_resolved: list[str] = []
+        failed: list[str] = []
+        backoff_deferred: list[str] = []
+
+        async with session_factory() as session, session.begin():
+            existing = {
+                r.name: r for r in (await session.execute(select(AlertState))).scalars().all()
+            }
+            for name, alert in current_by_name.items():
+                row = existing.get(name)
+                if row is not None and row.status == "ACTIVE":
+                    deduped.append(name)
+                    continue
+                if (
+                    row is not None
+                    and row.status == "RETRY_PENDING"
+                    and row.next_retry_at is not None
+                    and row.next_retry_at > current
+                ):
+                    backoff_deferred.append(name)
+                    continue
+                payload = {
+                    "event": "firing",
+                    "alert": name,
+                    "severity": alert.severity,
+                    "detail": alert.detail,
+                    "email_to": self.email_to,
+                    "timestamp": current.isoformat(),
+                }
+                if self._post_event(payload):
+                    if row is None:
+                        session.add(
+                            AlertState(
+                                name=name,
+                                severity=alert.severity,
+                                detail=alert.detail,
+                                status="ACTIVE",
+                                retry_count=0,
+                                next_retry_at=None,
+                                updated_at=current,
+                            )
+                        )
+                    else:
+                        row.severity = alert.severity
+                        row.detail = alert.detail
+                        row.status = "ACTIVE"
+                        row.retry_count = 0
+                        row.next_retry_at = None
+                        row.updated_at = current
+                    sent_firing.append(name)
+                else:
+                    next_retry = (row.retry_count + 1) if row is not None else 1
+                    retry_at = current + timedelta(seconds=min(300, 2**next_retry))
+                    if row is None:
+                        session.add(
+                            AlertState(
+                                name=name,
+                                severity=alert.severity,
+                                detail=alert.detail,
+                                status="RETRY_PENDING",
+                                retry_count=next_retry,
+                                next_retry_at=retry_at,
+                                updated_at=current,
+                            )
+                        )
+                    else:
+                        row.status = "RETRY_PENDING"
+                        row.retry_count = next_retry
+                        row.next_retry_at = retry_at
+                        row.updated_at = current
+                    failed.append(name)
+
+            for name, row in existing.items():
+                if name not in current_by_name and row.status == "ACTIVE":
+                    payload = {
+                        "event": "resolved",
+                        "alert": name,
+                        "severity": row.severity,
+                        "detail": f"Resolved: {row.detail}",
+                        "email_to": self.email_to,
+                        "timestamp": current.isoformat(),
+                    }
+                    if self._post_event(payload):
+                        row.status = "RESOLVED"
+                        row.retry_count = 0
+                        row.next_retry_at = None
+                        row.updated_at = current
+                        sent_resolved.append(name)
+                    else:
+                        failed.append(name)
+
+        return {
+            "firing": sent_firing,
+            "deduped": deduped,
+            "resolved": sent_resolved,
+            "failed": failed,
+            "backoff_deferred": backoff_deferred,
         }
 
 
