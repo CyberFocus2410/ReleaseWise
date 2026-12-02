@@ -7,13 +7,13 @@ import logging
 import os
 import tempfile
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import boto3  # type: ignore[import-untyped]
 from botocore.client import Config as BotoConfig  # type: ignore[import-untyped]
 from botocore.exceptions import ClientError  # type: ignore[import-untyped]
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from appready_api.db.models import (
@@ -35,8 +35,10 @@ from appready_api.enums import (
     BuildStatusEnum,
     CheckResultEnum,
     ConfidenceEnum,
+    ErrorCodeEnum,
     FindingSourceEnum,
     FindingStatusEnum,
+    JobStatusEnum,
     PlatformEnum,
     ScanStatusEnum,
 )
@@ -51,8 +53,12 @@ from appready_worker.extractor import (
     extract_zip_to_dir,
 )
 from appready_worker.intake import IntakeError, validate_and_extract_artifact
-from appready_worker.queue import PostgresJobQueue
-from appready_worker.sandbox import parse_in_sandbox, verify_all_egress_blocked
+from appready_worker.queue import PostgresJobQueue, compute_backoff_seconds
+from appready_worker.sandbox import (
+    SandboxExecutionError,
+    parse_in_sandbox,
+    verify_all_egress_blocked,
+)
 
 logger = logging.getLogger("appready_worker")
 
@@ -196,9 +202,7 @@ async def process_one_job(
 ) -> bool:
     """Lease and execute a single job if available. Returns True if a job was processed."""
     async with session_factory() as session, session.begin():
-        leased = await queue.lease_next(
-            session, worker_id=worker_id, job_types=("intake", "scan")
-        )
+        leased = await queue.lease_next(session, worker_id=worker_id, job_types=("intake", "scan"))
     if leased is None:
         return False
 
@@ -294,20 +298,14 @@ async def process_one_job(
                         else extract_ios_evidence(ext_dir)
                     )
 
-            applicable = [
-                r for r in rules if r.platform.value in (platform.value, "CROSS")
-            ]
+            applicable = [r for r in rules if r.platform.value in (platform.value, "CROSS")]
             async with tenant_session(session_factory, leased.org_id) as ts:
-                scan_row = (
-                    await ts.execute(select(Scan).where(Scan.id == scan_id))
-                ).scalar_one()
+                scan_row = (await ts.execute(select(Scan).where(Scan.id == scan_id))).scalar_one()
                 build_row = (
                     await ts.execute(select(Build).where(Build.id == build_id))
                 ).scalar_one()
                 org_cfg = (
-                    await ts.execute(
-                        select(OrgSettings).where(OrgSettings.org_id == leased.org_id)
-                    )
+                    await ts.execute(select(OrgSettings).where(OrgSettings.org_id == leased.org_id))
                 ).scalar_one_or_none()
                 decls: dict[str, object] = {
                     "osv_lookup_enabled": bool(org_cfg and org_cfg.osv_lookup_enabled)
@@ -431,11 +429,48 @@ async def process_one_job(
         return True
     except Exception as exc:
         logger.exception("Job %s failed: %s", leased.id, exc)
+        is_429 = isinstance(exc, SandboxExecutionError) and exc.http_status == 429
+        err_code = (
+            exc.error_code if isinstance(exc, SandboxExecutionError) else ErrorCodeEnum.ENGINE_CRASH
+        )
+        backoff_until = (
+            datetime.now(UTC) + timedelta(seconds=compute_backoff_seconds(leased.attempts))
+            if is_429
+            else None
+        )
         async with session_factory() as session, session.begin():
-            await session.execute(
-                text("UPDATE job_queue SET status = 'FAILED_FINAL' WHERE id = :id"),
-                {"id": leased.id},
+            decision = await queue.mark_failed(
+                session,
+                job_id=leased.id,
+                attempts=leased.attempts,
+                max_attempts=leased.max_attempts,
+                error_code=err_code,
+                retryable=is_429,
+                backoff_until=backoff_until,
             )
+        if decision.next_status == JobStatusEnum.FAILED_FINAL:
+            if leased.job_type == "scan" and "scan_id" in leased.payload:
+                async with tenant_session(session_factory, leased.org_id) as ts:
+                    sc = (
+                        await ts.execute(
+                            select(Scan).where(Scan.id == uuid.UUID(str(leased.payload["scan_id"])))
+                        )
+                    ).scalar_one_or_none()
+                    if sc is not None:
+                        sc.status = ScanStatusEnum.FAILED.value
+                        sc.finished_at = datetime.now(UTC)
+            elif leased.job_type == "intake" and "build_id" in leased.payload:
+                async with tenant_session(session_factory, leased.org_id) as ts:
+                    bld = (
+                        await ts.execute(
+                            select(Build).where(
+                                Build.id == uuid.UUID(str(leased.payload["build_id"]))
+                            )
+                        )
+                    ).scalar_one_or_none()
+                    if bld is not None:
+                        bld.status = BuildStatusEnum.REJECTED.value
+                        bld.intake_error_code = err_code.value
         return True
 
 

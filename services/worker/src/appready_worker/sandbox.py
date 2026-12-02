@@ -24,10 +24,13 @@ class SandboxLimits:
 class SandboxExecutionError(Exception):
     """Raised when a sandboxed subprocess fails, times out, or exceeds limits."""
 
-    def __init__(self, error_code: ErrorCodeEnum, detail: str) -> None:
+    def __init__(
+        self, error_code: ErrorCodeEnum, detail: str, *, http_status: int | None = None
+    ) -> None:
         super().__init__(detail)
         self.error_code = error_code
         self.detail = detail
+        self.http_status = http_status
 
 
 def verify_egress_denied(
@@ -137,15 +140,21 @@ def parse_in_sandbox(
         raise IntakeError(str(err["code"]), str(err["detail"]), stage=str(err["stage"]))
     if resp.status_code in (413, 429, 507):
         raise SandboxExecutionError(
-            ErrorCodeEnum.RESOURCE_LIMIT, f"RESOURCE_LIMIT (HTTP {resp.status_code}): {resp.text}"
+            ErrorCodeEnum.RESOURCE_LIMIT,
+            f"RESOURCE_LIMIT (HTTP {resp.status_code}): {resp.text}",
+            http_status=resp.status_code,
         )
     if resp.status_code == 504:
         raise SandboxExecutionError(
-            ErrorCodeEnum.ENGINE_TIMEOUT, "Sandbox parse timed out (HTTP 504)"
+            ErrorCodeEnum.ENGINE_TIMEOUT,
+            "Sandbox parse timed out (HTTP 504)",
+            http_status=resp.status_code,
         )
     if resp.status_code != 200:
         raise SandboxExecutionError(
-            ErrorCodeEnum.ENGINE_CRASH, f"Sandbox parse failed with HTTP {resp.status_code}"
+            ErrorCodeEnum.ENGINE_CRASH,
+            f"Sandbox parse failed with HTTP {resp.status_code}",
+            http_status=resp.status_code,
         )
     data: dict[str, object] = resp.json()
     return data

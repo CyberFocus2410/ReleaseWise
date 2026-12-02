@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
 
 jobs:
   gate:
@@ -39,3 +42,26 @@ jobs:
           docker inspect --format '{{.RepoTags}} {{.Id}}' appready-api:prod appready-worker:prod appready-web:e2e > infra/cosign/ci-image-digests.txt
           cosign sign-blob --yes --output-signature infra/cosign/ci-image-digests.sig --output-certificate infra/cosign/ci-image-digests.pem infra/cosign/ci-image-digests.txt
           cosign verify-blob --certificate infra/cosign/ci-image-digests.pem --signature infra/cosign/ci-image-digests.sig --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp 'https://github.com/.*/.github/workflows/ci.yml@.*' infra/cosign/ci-image-digests.txt
+
+  monthly-base-rebuild:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild production images with --no-cache --pull
+        run: |
+          docker build --no-cache --pull -t appready-api:prod -f infra/Dockerfile.api .
+          docker build --no-cache --pull -t appready-worker:prod -f infra/Dockerfile.worker .
+          docker build --no-cache --pull -t appready-web:e2e -f infra/Dockerfile.web apps/web
+      - name: Run Trivy gate and generate full informational report
+        run: |
+          mkdir -p trivy-reports
+          for img in appready-api:prod appready-worker:prod appready-web:e2e; do
+            safe=$(echo "$img" | tr ':/' '__')
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$img"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL,HIGH --format json --exit-code 0 "$img" > "trivy-reports/${safe}.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monthly-trivy-reports
+          path: trivy-reports/

@@ -32,6 +32,13 @@ class RetryDecision:
     error_code: str | None
 
 
+def compute_backoff_seconds(
+    attempts: int, *, base_seconds: float = 2.0, cap_seconds: float = 60.0
+) -> float:
+    """Compute bounded exponential backoff for transient retries (e.g. sandbox 429)."""
+    return float(min(cap_seconds, base_seconds * (2 ** max(0, attempts - 1))))
+
+
 def compute_failure_transition(
     *,
     attempts: int,
@@ -70,7 +77,11 @@ class PostgresJobQueue:
         current = now or datetime.now(UTC)
         lease_until = current + timedelta(seconds=self._lease_seconds)
         type_filter = "AND job_type = ANY(:job_types)" if job_types else ""
-        params: dict[str, Any] = {"worker_id": worker_id, "lease_until": lease_until}
+        params: dict[str, Any] = {
+            "worker_id": worker_id,
+            "lease_until": lease_until,
+            "now": current,
+        }
         if job_types:
             params["job_types"] = list(job_types)
         row = (
@@ -80,7 +91,13 @@ class PostgresJobQueue:
                     WITH next_job AS (
                         SELECT id
                         FROM job_queue
-                        WHERE status IN ('QUEUED', 'FAILED_RETRYABLE')
+                        WHERE (
+                            status = 'QUEUED'
+                            OR (
+                                status = 'FAILED_RETRYABLE'
+                                AND (lease_expires_at IS NULL OR lease_expires_at <= :now)
+                            )
+                        )
                         {type_filter}
                         ORDER BY created_at ASC
                         FOR UPDATE SKIP LOCKED
@@ -159,6 +176,7 @@ class PostgresJobQueue:
         max_attempts: int,
         error_code: ErrorCodeEnum,
         retryable: bool,
+        backoff_until: datetime | None = None,
     ) -> RetryDecision:
         decision = compute_failure_transition(
             attempts=attempts,
@@ -166,15 +184,19 @@ class PostgresJobQueue:
             error_code=error_code,
             retryable=retryable,
         )
+        next_lease = (
+            backoff_until if decision.next_status == JobStatusEnum.FAILED_RETRYABLE else None
+        )
         await session.execute(
             text(
                 "UPDATE job_queue SET status = :status, error_code = :err, "
-                "lease_expires_at = NULL, locked_by = NULL WHERE id = :job_id"
+                "lease_expires_at = :next_lease, locked_by = NULL WHERE id = :job_id"
             ),
             {
                 "job_id": job_id,
                 "status": decision.next_status.value,
                 "err": decision.error_code,
+                "next_lease": next_lease,
             },
         )
         return decision

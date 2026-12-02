@@ -10,8 +10,9 @@ import uuid
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Any, Protocol
 
+import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -263,6 +264,79 @@ async def run_scheduled_retention_job(
         return await run_retention_sweep(
             session, storage, quarantine_bucket=quarantine_bucket, now=now
         )
+
+
+class AlertDispatcher:
+    """Routes §7.5 alerts to a webhook/email target with dedup, resolve, and failure tracking."""
+
+    def __init__(self, *, webhook_url: str | None = None, email_to: str | None = None) -> None:
+        self.webhook_url = webhook_url
+        self.email_to = email_to
+        self.active_alerts: dict[str, AlertEvent] = {}
+
+    def _post_event(self, payload: dict[str, Any]) -> bool:
+        if not self.webhook_url:
+            return True
+        try:
+            resp = httpx.post(self.webhook_url, json=payload, timeout=5.0)
+            if 200 <= resp.status_code < 300:
+                METRICS.inc("appready_alert_deliveries_total", f'event="{payload["event"]}"')
+                return True
+            METRICS.inc("appready_alert_delivery_failures_total")
+            return False
+        except httpx.HTTPError:
+            METRICS.inc("appready_alert_delivery_failures_total")
+            return False
+
+    def dispatch(self, alerts: list[AlertEvent]) -> dict[str, Any]:
+        current_by_name = {a.name: a for a in alerts}
+        sent_firing: list[str] = []
+        deduped: list[str] = []
+        sent_resolved: list[str] = []
+        failed: list[str] = []
+        now_iso = datetime.now(UTC).isoformat()
+
+        for name, alert in current_by_name.items():
+            if name in self.active_alerts:
+                deduped.append(name)
+                continue
+            payload = {
+                "event": "firing",
+                "alert": name,
+                "severity": alert.severity,
+                "detail": alert.detail,
+                "email_to": self.email_to,
+                "timestamp": now_iso,
+            }
+            if self._post_event(payload):
+                self.active_alerts[name] = alert
+                sent_firing.append(name)
+            else:
+                failed.append(name)
+
+        for name in list(self.active_alerts):
+            if name not in current_by_name:
+                prev = self.active_alerts[name]
+                payload = {
+                    "event": "resolved",
+                    "alert": name,
+                    "severity": prev.severity,
+                    "detail": f"Resolved: {prev.detail}",
+                    "email_to": self.email_to,
+                    "timestamp": now_iso,
+                }
+                if self._post_event(payload):
+                    del self.active_alerts[name]
+                    sent_resolved.append(name)
+                else:
+                    failed.append(name)
+
+        return {
+            "firing": sent_firing,
+            "deduped": deduped,
+            "resolved": sent_resolved,
+            "failed": failed,
+        }
 
 
 async def run_retention_sweep(
