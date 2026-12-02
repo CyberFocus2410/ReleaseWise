@@ -44,6 +44,8 @@ services:
     command: [ "python", "-u", "/app/server.py" ]
     environment:
       APPREADY_SANDBOX_TOKEN: ${APPREADY_SANDBOX_TOKEN:?APPREADY_SANDBOX_TOKEN must be set}
+      APPREADY_SANDBOX_MAX_CONCURRENT: "3"
+      APPREADY_SANDBOX_QUEUE_TIMEOUT: "10"
     volumes:
       - ./sandbox/server.py:/app/server.py:ro
       - ../services/worker/src:/app/worker:ro
@@ -60,13 +62,15 @@ services:
     cpus: "1.0"
     pids_limit: 64
     tmpfs:
-      - /tmp:rw,noexec,nosuid,size=3072m
+      - /tmp:rw,noexec,nosuid,size=2560m
 
   sandbox_client_net:
     image: python:3.12-alpine
     command: [ "sleep", "infinity" ]
     environment:
       APPREADY_SANDBOX_TOKEN: ${APPREADY_SANDBOX_TOKEN:?APPREADY_SANDBOX_TOKEN must be set}
+      APPREADY_SANDBOX_MAX_CONCURRENT: "3"
+      APPREADY_SANDBOX_QUEUE_TIMEOUT: "10"
     volumes:
       - ../fixtures:/app/fixtures:ro
     networks:

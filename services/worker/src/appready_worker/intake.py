@@ -6,11 +6,13 @@ All uploads are treated as hostile. No best-effort parsing; any violation raises
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import io
 import posixpath
 import stat
 import zipfile
+import zlib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Protocol
@@ -122,7 +124,7 @@ def _inspect_zip_recursive(
 
     try:
         zf = zipfile.ZipFile(stream, mode="r")
-    except (zipfile.BadZipFile, OSError, EOFError) as exc:
+    except (zipfile.BadZipFile, OSError, EOFError, NotImplementedError) as exc:
         raise IntakeError(
             "upload.malformed",
             f"We couldn't read this file (zip_open: {exc}).",
@@ -161,18 +163,17 @@ def _inspect_zip_recursive(
                 nested_buf = io.BytesIO()
 
             target_file = None
-            if extract_dir is not None and depth == 1:
-                dest = (extract_dir / rel_path).resolve()
-                if not dest.is_relative_to(extract_dir.resolve()):
-                    raise IntakeError(
-                        "upload.limit_exceeded",
-                        "Extracted path escapes root directory.",
-                        stage="path_escape",
-                    )
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                target_file = dest.open("wb")
-
             try:
+                if extract_dir is not None and depth == 1:
+                    dest = (extract_dir / rel_path).resolve()
+                    if not dest.is_relative_to(extract_dir.resolve()):
+                        raise IntakeError(
+                            "upload.limit_exceeded",
+                            "Extracted path escapes root directory.",
+                            stage="path_escape",
+                        )
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    target_file = dest.open("wb")
                 with zf.open(info, mode="r") as member:
                     while True:
                         chunk = member.read(65536)
@@ -200,7 +201,20 @@ def _inspect_zip_recursive(
                             nested_buf.write(chunk)
             except IntakeError:
                 raise
-            except (zipfile.BadZipFile, RuntimeError, OSError, EOFError) as exc:
+            except (
+                zipfile.BadZipFile,
+                RuntimeError,
+                OSError,
+                EOFError,
+                NotImplementedError,
+                zlib.error,
+            ) as exc:
+                if isinstance(exc, OSError) and exc.errno in (
+                    errno.ENOSPC,
+                    errno.EDQUOT,
+                    errno.ENOMEM,
+                ):
+                    raise
                 raise IntakeError(
                     "upload.malformed",
                     f"We couldn't read this file (entry_read: {exc}).",
@@ -228,8 +242,7 @@ def _detect_content_type(names: list[str]) -> ArtifactTypeEnum | None:
     name_set = set(names)
     has_android_manifest = "AndroidManifest.xml" in name_set
     has_dex_or_res = any(
-        (n.startswith("classes") and n.endswith(".dex")) or n == "resources.arsc"
-        for n in name_set
+        (n.startswith("classes") and n.endswith(".dex")) or n == "resources.arsc" for n in name_set
     )
     if has_android_manifest and has_dex_or_res:
         return ArtifactTypeEnum.APK

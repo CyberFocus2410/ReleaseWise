@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import time
 import uuid
@@ -11,10 +12,18 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
-from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from appready_api.db.models import Build, OrgSettings
+from appready_api.db.models import (
+    Build,
+    CheckResult,
+    EngineHealth,
+    JobQueue,
+    OrgSettings,
+    Rule,
+    Scan,
+)
 
 
 class ObjectDeleter(Protocol):
@@ -103,6 +112,14 @@ class SlidingWindowRateLimiter:
         q.append(now)
         return True
 
+    def remaining(self, key: str, *, limit: int, window_seconds: float = 60.0) -> int:
+        now = time.monotonic()
+        q = self._hits[key]
+        cutoff = now - window_seconds
+        while q and q[0] < cutoff:
+            q.popleft()
+        return max(0, limit - len(q))
+
 
 RATE_LIMITER = SlidingWindowRateLimiter()
 
@@ -144,6 +161,108 @@ def create_deletion_receipt(
         db_rows_purged=db_rows_purged,
         receipt_sha256=hashlib.sha256(payload).hexdigest(),
     )
+
+
+def verify_deletion_receipt(receipt: DeletionReceipt) -> bool:
+    """Recompute canonical SHA-256 and verify against receipt_sha256."""
+    payload = json.dumps(
+        {
+            "receipt_id": str(receipt.receipt_id),
+            "org_id": str(receipt.org_id),
+            "deleted_at": receipt.deleted_at.isoformat(),
+            "object_hashes": sorted(receipt.object_hashes),
+            "db_rows_purged": receipt.db_rows_purged,
+        },
+        sort_keys=True,
+    ).encode()
+    expected = hashlib.sha256(payload).hexdigest()
+    return hmac.compare_digest(expected, receipt.receipt_sha256)
+
+
+async def evaluate_db_alerts(
+    session: AsyncSession,
+    *,
+    now: datetime | None = None,
+    stale_days: int = 30,
+    lease_expiry_threshold: int = 5,
+) -> list[AlertEvent]:
+    """Evaluate architecture.md §7.5 alerts directly from persisted DB state."""
+    current = now or datetime.now(UTC)
+    alerts: list[AlertEvent] = []
+
+    bad_canaries = (
+        (await session.execute(select(EngineHealth).where(EngineHealth.status != "PASS")))
+        .scalars()
+        .all()
+    )
+    if bad_canaries:
+        names = ",".join(c.engine for c in bad_canaries)
+        alerts.append(AlertEvent("canary_failure", "CRITICAL", f"Failing engine canaries: {names}"))
+
+    stale_cutoff = (current - timedelta(days=stale_days)).date()
+    stale_count = (
+        await session.execute(
+            select(func.count(Rule.pk_id)).where(
+                Rule.status == "ACTIVE",
+                Rule.last_verified_at < stale_cutoff,
+            )
+        )
+    ).scalar_one()
+    if stale_count > 0:
+        alerts.append(
+            AlertEvent("stale_rule", "HIGH", f"Active stale rules past SLA={stale_count}")
+        )
+
+    expired_leases = (
+        await session.execute(
+            select(func.count(JobQueue.id)).where(
+                JobQueue.status == "RUNNING",
+                JobQueue.lease_expires_at < current,
+            )
+        )
+    ).scalar_one()
+    if expired_leases >= lease_expiry_threshold:
+        alerts.append(
+            AlertEvent(
+                "lease_expiry_spike",
+                "HIGH",
+                f"Expired running leases={expired_leases} >= {lease_expiry_threshold}",
+            )
+        )
+
+    complete_scans = (
+        (await session.execute(select(Scan).where(Scan.status == "COMPLETE"))).scalars().all()
+    )
+    for sc in complete_scans:
+        cnt = (
+            await session.execute(
+                select(func.count(CheckResult.id)).where(CheckResult.scan_id == sc.id)
+            )
+        ).scalar_one()
+        if cnt == 0:
+            alerts.append(
+                AlertEvent(
+                    "integrity_invariant_violation",
+                    "CRITICAL",
+                    f"COMPLETE scan {sc.id} has 0 check_results",
+                )
+            )
+            break
+    return alerts
+
+
+async def run_scheduled_retention_job(
+    session_factory: async_sessionmaker[AsyncSession],
+    storage: ObjectDeleter | None = None,
+    *,
+    quarantine_bucket: str = "appready-quarantine",
+    now: datetime | None = None,
+) -> list[DeletionReceipt]:
+    """Scheduled retention job entrypoint: runs sweep inside a DB transaction."""
+    async with session_factory() as session, session.begin():
+        return await run_retention_sweep(
+            session, storage, quarantine_bucket=quarantine_bucket, now=now
+        )
 
 
 async def run_retention_sweep(

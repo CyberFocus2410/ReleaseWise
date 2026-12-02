@@ -8,6 +8,9 @@ on:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,3 +28,14 @@ jobs:
         run: npm ci && npx playwright install chromium --with-deps
       - name: Run cross-platform gate
         run: python tools/gate.py --ci
+      - name: Keyless Cosign sign & verify (GitHub OIDC -> Fulcio/Rekor)
+        if: github.ref == 'refs/heads/main'
+        uses: sigstore/cosign-installer@v3
+      - name: Sign & verify built image digests via GitHub OIDC
+        if: github.ref == 'refs/heads/main'
+        env:
+          COSIGN_EXPERIMENTAL: "1"
+        run: |
+          docker inspect --format '{{.RepoTags}} {{.Id}}' appready-api:prod appready-worker:prod appready-web:e2e > infra/cosign/ci-image-digests.txt
+          cosign sign-blob --yes --output-signature infra/cosign/ci-image-digests.sig --output-certificate infra/cosign/ci-image-digests.pem infra/cosign/ci-image-digests.txt
+          cosign verify-blob --certificate infra/cosign/ci-image-digests.pem --signature infra/cosign/ci-image-digests.sig --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp 'https://github.com/.*/.github/workflows/ci.yml@.*' infra/cosign/ci-image-digests.txt

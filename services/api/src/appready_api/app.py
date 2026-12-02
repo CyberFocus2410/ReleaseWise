@@ -39,7 +39,12 @@ from appready_api.enums import (
     ScanStatusEnum,
 )
 from appready_api.errors import ProblemDetailError, problem_detail_handler
-from appready_api.observability import METRICS, RATE_LIMITER, evaluate_alerts
+from appready_api.observability import (
+    METRICS,
+    RATE_LIMITER,
+    evaluate_alerts,
+    evaluate_db_alerts,
+)
 from appready_api.routes_scans import router as scans_router
 from appready_api.schemas import (
     BuildListResponse,
@@ -260,11 +265,18 @@ def create_app(
         )
 
     @app.get("/api/v1/alerts", tags=["ops"])
-    async def get_alerts() -> list[dict[str, str]]:
-        return [
-            {"name": a.name, "severity": a.severity, "detail": a.detail}
+    async def get_alerts(request: Request) -> list[dict[str, str]]:
+        by_name: dict[str, dict[str, str]] = {
+            a.name: {"name": a.name, "severity": a.severity, "detail": a.detail}
             for a in evaluate_alerts(METRICS)
-        ]
+        }
+        factory = _session_factory(request)
+        async with factory() as session:
+            for a in await evaluate_db_alerts(session):
+                by_name.setdefault(
+                    a.name, {"name": a.name, "severity": a.severity, "detail": a.detail}
+                )
+        return list(by_name.values())
 
     @app.middleware("http")
     async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -281,6 +293,11 @@ def create_app(
                 METRICS.inc("appready_rate_limited_total")
                 return JSONResponse(
                     status_code=429,
+                    headers={
+                        "Retry-After": "60",
+                        "X-RateLimit-Limit": str(limit),
+                        "X-RateLimit-Remaining": "0",
+                    },
                     content={
                         "type": "https://appready.invalid/problems/rate_limit.exceeded",
                         "title": "Rate limit exceeded",
@@ -289,6 +306,12 @@ def create_app(
                         "code": "rate_limit.exceeded",
                     },
                 )
+            resp = await call_next(request)
+            resp.headers["X-RateLimit-Limit"] = str(limit)
+            resp.headers["X-RateLimit-Remaining"] = str(
+                RATE_LIMITER.remaining(key, limit=limit, window_seconds=60.0)
+            )
+            return resp
         return await call_next(request)
 
     @app.post("/api/v1/auth/session", status_code=204, tags=["auth"])

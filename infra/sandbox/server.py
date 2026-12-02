@@ -28,6 +28,7 @@ from pathlib import Path
 SANDBOX_TOKEN = os.environ.get("APPREADY_SANDBOX_TOKEN", "")
 MAX_BODY_BYTES = 220 * 1024 * 1024  # 220 MiB hard cap
 MAX_CONCURRENT = int(os.environ.get("APPREADY_SANDBOX_MAX_CONCURRENT", "3"))
+QUEUE_TIMEOUT_S = float(os.environ.get("APPREADY_SANDBOX_QUEUE_TIMEOUT", "10"))
 _PARSE_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT)
 
 _WORKER_PARSE_CODE = r"""
@@ -157,9 +158,12 @@ class _SandboxHandler(BaseHTTPRequestHandler):
         platform_str = self.headers.get("X-Platform", "ANDROID")
         art_str = self.headers.get("X-Artifact-Type", "APK")
 
-        if not _PARSE_SEMAPHORE.acquire(timeout=60):
+        if not _PARSE_SEMAPHORE.acquire(timeout=QUEUE_TIMEOUT_S):
             body = json.dumps(
-                {"code": "RESOURCE_LIMIT", "detail": f"Sandbox concurrency limit ({MAX_CONCURRENT}) reached"}
+                {
+                    "code": "RESOURCE_LIMIT",
+                    "detail": f"Sandbox concurrency limit ({MAX_CONCURRENT}) reached",
+                }
             ).encode("utf-8")
             self.send_response(429)
             self.send_header("Content-Type", "application/json")
@@ -169,7 +173,9 @@ class _SandboxHandler(BaseHTTPRequestHandler):
             return
 
         try:
-            with tempfile.TemporaryDirectory(dir="/tmp", prefix=f"req-{uuid.uuid4().hex[:8]}-") as td:
+            with tempfile.TemporaryDirectory(
+                dir="/tmp", prefix=f"req-{uuid.uuid4().hex[:8]}-"
+            ) as td:
                 os.chmod(td, 0o700)
                 in_file = Path(td) / Path(filename).name
                 remaining = length
@@ -270,7 +276,9 @@ class _SandboxHandler(BaseHTTPRequestHandler):
                         if proc.stdout.strip().startswith("{")
                         else f"Sandbox child killed by resource limit (rc={proc.returncode})"
                     )
-                    body = json.dumps({"code": "RESOURCE_LIMIT", "detail": err_detail}).encode("utf-8")
+                    body = json.dumps({"code": "RESOURCE_LIMIT", "detail": err_detail}).encode(
+                        "utf-8"
+                    )
                     self.send_response(507)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(body)))
