@@ -16,7 +16,7 @@ Mobile teams routinely lose days to avoidable Google Play and App Store rejectio
 
 ## Repository Layout
 
-- `docs/` — Canonical specifications (`PRD.md`, `FRD.md`, `Design.md`, `architecture.md`, `rules.md`, `memory.md`, `decision.md`)
+- `docs/` — Canonical specifications (`PRD.md`, `FRD.md`, `Design.md`, `architecture.md`, `rules.md`, `memory.md`, `decision.md`, `runbook.md`, `runbook-drills.md`)
 - `apps/web/` — Next.js + TypeScript + Tailwind frontend
 - `services/api/` — FastAPI + Pydantic v2 + Alembic
 - `services/worker/` — Sandboxed intake and scan workers
@@ -28,28 +28,23 @@ Mobile teams routinely lose days to avoidable Google Play and App Store rejectio
 - `tests/` — Unit, zero-fallback, contract, integration, security, chaos, E2E suites
 - `tools/` — Guardrail scripts (`scan_forbidden.py`, `copy_linter.py`)
 
-## Quickstart (M0)
+## Quickstart & Quality Gate
 
 ```powershell
-# Python guardrails & unit tests
-.\.venv\Scripts\python.exe -m ruff check services packages tools tests
-.\.venv\Scripts\python.exe -m mypy --strict services packages tools
-.\.venv\Scripts\python.exe tools/scan_forbidden.py .
-.\.venv\Scripts\python.exe tools/copy_linter.py .
-.\.venv\Scripts\python.exe -m pytest tests/zero_fallback
+# Start infrastructure stack (Postgres, SeaweedFS, ClamAV, sandbox_probe, worker)
+docker compose -f infra/docker-compose.yml up -d
 
-# Web checks
-cd apps/web
-npm.cmd install
-npm.cmd run typecheck
-npm.cmd run lint
-npm.cmd run format:check
+# Fast local gate (parallel static checks, zero-fallback, unit, rule fixtures, security)
+.\.venv\Scripts\python.exe tools/gate.py --quick
+
+# Full release gate (adds corpus diff, 60s sandbox fuzz, integration, Trivy, Cosign, Docker E2E, chaos, audits, SBOM)
+.\.venv\Scripts\python.exe tools/gate.py --full
 ```
 
 ## Not verified / not production-ready
 
 The following items have **not** been executed or cleared for production:
-- **GitHub Actions run:** `.github/workflows/ci.yml` has not been executed on a hosted GitHub Actions runner (no remote repository configured).
+- **GitHub Actions run:** `.github/workflows/ci.yml` is committed and pushed to `CyberFocus2410/ReleaseWise`, awaiting its first hosted GitHub Actions runner execution.
 - **Production OIDC:** Verified only against the local dev OIDC server (`tools/dev_oidc.py`) and RSA test fixtures; no real managed OIDC provider (Auth0/Okta/Google/Entra) has been wired or tested.
 - **Deployed environment:** No cloud/Kubernetes staging or production deployment has been provisioned or smoke-tested.
 - **Load test:** No concurrent upload/scan throughput or soak load test has been run.
